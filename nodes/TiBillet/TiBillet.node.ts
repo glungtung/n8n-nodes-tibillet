@@ -64,18 +64,6 @@ export class TiBillet implements INodeType {
             routing: { request: { method: 'PATCH', url: '=/api/events/{{$parameter.uuid}}/' } },
           },
           {
-            name: 'Annuler (v1)',
-            value: 'cancel',
-            action: 'Annuler un événement',
-            routing: {
-              request: {
-                method: 'PATCH',
-                url: '=/api/events/{{$parameter.uuid}}/',
-                body: { eventStatus: 'EventCancelled' },
-              },
-            },
-          },
-          {
             name: 'Supprimer',
             value: 'delete',
             action: 'Supprimer un événement',
@@ -91,7 +79,7 @@ export class TiBillet implements INodeType {
         default: '',
         required: true,
         displayOptions: {
-          show: { resource: ['event'], operation: ['get', 'update', 'cancel', 'delete'] },
+          show: { resource: ['event'], operation: ['get', 'update', 'delete'] },
         },
       },
       {

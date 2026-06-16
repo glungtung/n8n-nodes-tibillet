@@ -4,7 +4,7 @@ Node communautaire n8n pour l'API [TiBillet](https://tibillet.org) : créer/modi
 
 ## Opérations
 
-- **Événement** : Créer (v2), Lister, Lire, Modifier (v1), Annuler (v1), Supprimer (v2)
+- **Événement** : Créer (v2), Lister, Lire, Modifier (v1), Supprimer (v2)
 - **Réservation** : Lire (pour enrichir un webhook)
 - **Portefeuille** : Créditer (`wallet-refills`, asset TNF/TIM, avec Idempotency-Key)
 
