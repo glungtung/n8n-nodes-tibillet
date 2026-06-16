@@ -9,6 +9,8 @@ Node communautaire n8n pour l'API [TiBillet](https://tibillet.org) : créer/modi
 - **Billet** : Lire (v1 — nom/prénom du billet nominatif)
 - **Portefeuille** : Créditer (`wallet-refills`, asset TNF/TIM, avec Idempotency-Key)
 
+Plus un déclencheur **TiBillet Trigger** : reçoit le webhook de réservation TiBillet (object/uuid/state/datetime) et démarre le workflow. Colle son URL de production dans l'admin TiBillet.
+
 Le node encapsule le split v1/v2 de l'API et l'authentification par clé (`Authorization: Api-Key …`).
 
 ## Credential
