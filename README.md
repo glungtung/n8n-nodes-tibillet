@@ -5,7 +5,8 @@ Node communautaire n8n pour l'API [TiBillet](https://tibillet.org) : créer/modi
 ## Opérations
 
 - **Événement** : Créer (v2), Lister, Lire, Modifier (v1), Supprimer (v2)
-- **Réservation** : Lire (pour enrichir un webhook)
+- **Réservation** : Lire, Lister (v1)
+- **Billet** : Lire (v1 — nom/prénom du billet nominatif)
 - **Portefeuille** : Créditer (`wallet-refills`, asset TNF/TIM, avec Idempotency-Key)
 
 Le node encapsule le split v1/v2 de l'API et l'authentification par clé (`Authorization: Api-Key …`).

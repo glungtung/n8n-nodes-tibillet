@@ -26,6 +26,7 @@ export class TiBillet implements INodeType {
         options: [
           { name: 'Événement', value: 'event' },
           { name: 'Réservation', value: 'reservation' },
+          { name: 'Billet', value: 'ticket' },
           { name: 'Portefeuille', value: 'wallet' },
         ],
         default: 'event',
@@ -219,6 +220,12 @@ export class TiBillet implements INodeType {
             action: 'Lire une réservation',
             routing: { request: { method: 'GET', url: '=/api/v2/reservations/{{$parameter.uuid}}/' } },
           },
+          {
+            name: 'Lister (v1)',
+            value: 'list',
+            action: 'Lister les réservations',
+            routing: { request: { method: 'GET', url: '/api/reservations/' } },
+          },
         ],
         default: 'get',
       },
@@ -229,6 +236,33 @@ export class TiBillet implements INodeType {
         default: '',
         required: true,
         displayOptions: { show: { resource: ['reservation'], operation: ['get'] } },
+      },
+
+      // ===================== BILLET =====================
+      {
+        displayName: 'Operation',
+        name: 'operation',
+        type: 'options',
+        noDataExpression: true,
+        displayOptions: { show: { resource: ['ticket'] } },
+        options: [
+          {
+            name: 'Lire',
+            value: 'get',
+            action: 'Lire un billet',
+            routing: { request: { method: 'GET', url: '=/api/ticket/{{$parameter.uuid}}/' } },
+          },
+        ],
+        default: 'get',
+      },
+      {
+        displayName: 'UUID',
+        name: 'uuid',
+        type: 'string',
+        default: '',
+        required: true,
+        description: 'UUID du billet (présent dans le détail v1 d\'une réservation)',
+        displayOptions: { show: { resource: ['ticket'], operation: ['get'] } },
       },
 
       // ===================== PORTEFEUILLE =====================
