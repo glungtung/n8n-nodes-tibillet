@@ -5,7 +5,7 @@ Node communautaire n8n pour l'API [TiBillet](https://tibillet.org) : créer/modi
 ## Opérations
 
 - **Événement** : Créer (v2), Lister, Lire, Modifier (v1), Supprimer (v2)
-- **Réservation** : Lire, Lister (v1)
+- **Réservation** : Créer (v2 — réservation gratuite confirmée, ou lien de paiement si tarif payant), Lire, Lister (v1)
 - **Billet** : Lire (v1 — nom/prénom du billet nominatif)
 - **Portefeuille** : Créditer (`wallet-refills`, asset TNF/TIM, avec Idempotency-Key)
 

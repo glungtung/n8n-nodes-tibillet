@@ -1,7 +1,7 @@
 {
   "name": "n8n-nodes-tibillet",
-  "version": "0.4.0",
-  "description": "Node n8n pour l'API TiBillet (événements, réservations, portefeuilles Fedow).",
+  "version": "0.7.0",
+  "description": "Node n8n pour l'API TiBillet (événements, tarifs, réservations, portefeuilles Fedow).",
   "keywords": ["n8n-community-node-package", "n8n", "tibillet", "billetterie"],
   "license": "MIT",
   "homepage": "https://gitlab.com/glungtung/n8n-nodes-tibillet",
