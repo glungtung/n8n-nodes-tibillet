@@ -479,14 +479,28 @@ export class TiBillet implements INodeType {
         // au lieu du générique « Bad request », pour l'afficher proprement côté site.
         const data: any =
           (error as any)?.context?.data ?? (error as any)?.response?.body ?? (error as any)?.cause
+        // Code HTTP : donnée stable (le texte de l'API peut changer), à exposer pour que les
+        // consommateurs se branchent sur le code plutôt que sur le libellé.
+        const statusCode =
+          Number(
+            (error as any)?.httpCode ??
+              (error as any)?.response?.statusCode ??
+              (error as any)?.statusCode,
+          ) || undefined
         let detail = (error as Error).message
         if (data) {
-          if (typeof data === 'string') detail = data
+          // On ignore un corps HTML (page d'erreur Django) : inexploitable comme message.
+          if (typeof data === 'string' && !data.trimStart().startsWith('<')) detail = data
           else if (Array.isArray(data.non_field_errors)) detail = String(data.non_field_errors[0])
           else if (data.detail) detail = String(data.detail)
         }
+        // Pas de détail JSON exploitable (ex: 500 + page HTML) : on s'appuie sur le code HTTP
+        // (stable) plutôt que sur le message générique de n8n.
+        if (detail === (error as Error).message && statusCode) {
+          detail = `TiBillet a renvoyé une erreur ${statusCode}.`
+        }
         if (this.continueOnFail()) {
-          out.push({ json: { error: detail }, pairedItem: { item: i } })
+          out.push({ json: { error: detail, statusCode }, pairedItem: { item: i } })
           continue
         }
         throw new NodeOperationError(this.getNode(), detail, { itemIndex: i })
