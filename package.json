@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-tibillet",
-  "version": "0.7.1",
+  "version": "0.8.0",
   "description": "Node n8n pour l'API TiBillet (événements, tarifs, réservations, portefeuilles Fedow).",
   "keywords": ["n8n-community-node-package", "n8n", "tibillet", "billetterie"],
   "license": "MIT",

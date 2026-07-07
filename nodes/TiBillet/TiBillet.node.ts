@@ -121,7 +121,16 @@ export class TiBillet implements INodeType {
         default: '',
         placeholder: '0.00',
         description:
-          "Laisser vide = aucune inscription. Renseigner crée aussi un tarif rattaché : « 0.00 » = gratuit (confirmé sans paiement), une valeur > 0 = payant (lien Stripe). Renvoie tarif_uuid.",
+          "Laisser vide = aucune inscription. Renseigner crée aussi un tarif rattaché : « 0.00 » = gratuit (confirmé sans paiement), une valeur > 0 = payant (lien Stripe). Renvoie tarif_uuid. Ignoré si « Tarif partagé à lier » est renseigné.",
+        displayOptions: { show: { resource: ['event'], operation: ['create'] } },
+      },
+      {
+        displayName: 'Tarif partagé à lier (UUID produit)',
+        name: 'linkProductId',
+        type: 'string',
+        default: '',
+        description:
+          "UUID d'un produit (tarif) EXISTANT à réutiliser : au lieu de créer un tarif dédié, l'événement est rattaché à ce produit via link-product (aucun tarif orphelin). Prioritaire sur « Prix d'inscription ». Renvoie tarif_uuid (l'offre du produit partagé).",
         displayOptions: { show: { resource: ['event'], operation: ['create'] } },
       },
       {
@@ -389,17 +398,39 @@ export class TiBillet implements INodeType {
             if (add.description) body.description = add.description
             data = await tibilletRequest(this, baseURL, 'POST', '/api/v2/events/', body)
 
-            // Composite : crée aussi un tarif d'inscription si un prix est fourni.
-            const price = String(this.getNodeParameter('ticketPrice', i, '') ?? '').trim()
-            if (price !== '' && data && data.identifier) {
-              const product = await tibilletRequest(
+            // Tarif d'inscription. Deux cas :
+            //  - linkProductId fourni : on RÉUTILISE un tarif partagé existant via
+            //    link-product (aucun orphelin) — cas des inscriptions gratuites.
+            //  - sinon, si un prix est fourni : on crée un tarif dédié — cas payant.
+            const linkProductId = String(this.getNodeParameter('linkProductId', i, '') ?? '').trim()
+            if (linkProductId && data && data.identifier) {
+              await tibilletRequest(
                 this,
                 baseURL,
                 'POST',
-                '/api/v2/products/',
-                productBody(name, data.identifier as string, price, 'EUR', 'Inscription'),
+                `/api/v2/events/${data.identifier as string}/link-product/`,
+                { productId: linkProductId },
+              )
+              // tarif_uuid = uuid de l'offre du produit partagé (requis pour réserver).
+              const product = await tibilletRequest(
+                this,
+                baseURL,
+                'GET',
+                `/api/v2/products/${linkProductId}/`,
               )
               data.tarif_uuid = product?.offers?.[0]?.identifier ?? ''
+            } else {
+              const price = String(this.getNodeParameter('ticketPrice', i, '') ?? '').trim()
+              if (price !== '' && data && data.identifier) {
+                const product = await tibilletRequest(
+                  this,
+                  baseURL,
+                  'POST',
+                  '/api/v2/products/',
+                  productBody(name, data.identifier as string, price, 'EUR', 'Inscription'),
+                )
+                data.tarif_uuid = product?.offers?.[0]?.identifier ?? ''
+              }
             }
           } else if (operation === 'list') {
             data = await tibilletRequest(this, baseURL, 'GET', '/api/v2/events/')
