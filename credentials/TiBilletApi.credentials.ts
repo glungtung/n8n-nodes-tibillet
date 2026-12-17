@@ -9,7 +9,7 @@ export class TiBilletApi implements ICredentialType {
 
   displayName = 'TiBillet API'
 
-  documentationUrl = 'https://tibillet.org/docs/api/'
+  documentationUrl = 'https://github.com/TiBillet/Lespass/blob/main/api_v2/README.md'
 
   properties: INodeProperties[] = [
     {
@@ -27,7 +27,8 @@ export class TiBilletApi implements ICredentialType {
       type: 'string',
       typeOptions: { password: true },
       default: '',
-      description: 'Clé API TiBillet (format prefix.secret)',
+      description:
+        "Clé API TiBillet (format prefix.secret). Cocher dans l'admin les droits des ressources utilisées (Événements, Produits, Réservations, Adhésions, Bénévolat) et, pour créditer, l'actif autorisé.",
       required: true,
     },
   ]

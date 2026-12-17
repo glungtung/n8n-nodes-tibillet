@@ -1,7 +1,7 @@
 {
   "name": "n8n-nodes-tibillet",
-  "version": "0.8.0",
-  "description": "Node n8n pour l'API TiBillet (événements, tarifs, réservations, portefeuilles Fedow).",
+  "version": "0.9.0",
+  "description": "Node n8n pour l'API TiBillet (événements, tarifs, réservations, adhésions, scan, bénévolat, portefeuilles Fedow).",
   "keywords": ["n8n-community-node-package", "n8n", "tibillet", "billetterie"],
   "license": "MIT",
   "homepage": "https://gitlab.com/glungtung/n8n-nodes-tibillet",
@@ -18,12 +18,17 @@
   "scripts": {
     "build": "tsc && node scripts/copy-icons.mjs",
     "dev": "tsc --watch",
+    "test": "npm run build && node --test test/requests.test.mjs",
+    "test:live": "npm run build && node --test test/live.test.mjs",
     "prepublishOnly": "npm run build"
   },
   "files": ["dist"],
   "n8n": {
     "n8nNodesApiVersion": 1,
-    "credentials": ["dist/credentials/TiBilletApi.credentials.js"],
+    "credentials": [
+      "dist/credentials/TiBilletApi.credentials.js",
+      "dist/credentials/TiBilletScanApi.credentials.js"
+    ],
     "nodes": [
       "dist/nodes/TiBillet/TiBillet.node.js",
       "dist/nodes/TiBilletTrigger/TiBilletTrigger.node.js"
