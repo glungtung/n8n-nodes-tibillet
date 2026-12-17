@@ -4,6 +4,10 @@ Node communautaire n8n pour l'API [TiBillet](https://tibillet.org) (Lespass) : �
 
 Référence de l'API : [api_v2/README.md](https://github.com/TiBillet/Lespass/blob/main/api_v2/README.md) du dépôt Lespass.
 
+## Installation
+
+Dans n8n : *Settings, Community nodes, Install*, puis le nom du paquet `n8n-nodes-tibillet`.
+
 ## Opérations
 
 - **Événement** : Créer (avec tarif optionnel, supprimé si le tarif échoue), Lister (à venir, N prochains jours, recherche), Lire, Modifier, Dépublier (annuler), Republier, Lier un produit, Supprimer (avec ses actions, refusé par TiBillet si une réservation existe)
@@ -29,42 +33,6 @@ Les webhooks TiBillet ne sont pas signés : l'URL du déclencheur sert de secret
 
 Une credential par instance (démo / prod).
 
-## Développement local
+## Développement
 
-```bash
-npm install
-npm run build        # compile TS vers dist/ et copie l'icône
-npm test             # compile puis vérifie les requêtes envoyées (sans réseau)
-```
-
-Batterie en conditions réelles, sur l'instance de démo. Elle supprime ses événements, ou les
-dépublie s'ils ont des réservations. Les produits, réservations et adhésions de test restent,
-l'API ne sait pas les supprimer :
-
-```bash
-TIBILLET_API_KEY=… npm run test:live
-```
-
-Variables facultatives : `TIBILLET_URL` (défaut : la démo), `TIBILLET_SCAN_KEY` (tests de
-scan), `TIBILLET_MEMBERSHIP_PRICE` (tarif d'adhésion à tester), `TIBILLET_ASSET` avec
-`TIBILLET_CREDIT_EMAIL` et `TIBILLET_CREDIT_AMOUNT` (crédit réel, à lancer seulement avec
-l'accord du lieu). Hors démo, il faut en plus `TIBILLET_ALLOW_ANY_URL=1`.
-
-Tester dans un n8n local (le plus simple) :
-
-```bash
-# dans ce dossier
-npm link
-# dans le dossier des custom nodes de n8n
-mkdir -p ~/.n8n/custom && cd ~/.n8n/custom
-npm link n8n-nodes-tibillet
-# puis (re)démarrer n8n : le node "TiBillet" apparaît dans la palette
-```
-
-## Publication (quand validé)
-
-```bash
-npm publish --access public
-```
-
-Ensuite, en prod : *Settings, Community Nodes, Install* `n8n-nodes-tibillet`.
+Compiler, tester et publier le node : voir [DEVELOPPEMENT.md](https://gitlab.com/glungtung/n8n-nodes-tibillet/-/blob/main/DEVELOPPEMENT.md).
