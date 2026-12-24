@@ -30,13 +30,13 @@ function httpError(status, data) {
  * Exécute le node avec des paramètres (un item). `respond(request)` renvoie la réponse
  * (ou lève une erreur). Rend { output, calls, error }.
  */
-async function run(params, respond = () => ({}), { continueOnFail = false } = {}) {
+async function run(params, respond = () => ({}), { continueOnFail = false, baseUrl } = {}) {
   const calls = []
   const ctx = {
     getInputData: () => [{ json: {} }],
     getNode: () => ({ id: '1', name: 'TiBillet', type: 'n8n-nodes-tibillet.tiBillet', typeVersion: 1, position: [0, 0], parameters: {} }),
     getNodeParameter: (name, _i, fallback) => (name in params ? params[name] : fallback),
-    getCredentials: async (name) => ({ baseUrl: `https://${name}.test/`, apiKey: 'secret' }),
+    getCredentials: async (name) => ({ baseUrl: baseUrl ?? `https://${name}.test/`, apiKey: 'secret' }),
     continueOnFail: () => continueOnFail,
     getTimezone: () => 'Indian/Reunion',
     helpers: {
@@ -92,6 +92,14 @@ test('description : la clé de scan ne sert qu\'à la ressource Scan', () => {
   assert.equal(new TiBilletApi().authenticate.properties.headers.Authorization, '=Api-Key {{$credentials.apiKey}}')
   assert.equal(new TiBilletScanApi().authenticate.properties.headers.Authorization, '=Api-Key {{$credentials.apiKey}}')
   assert.equal(new TiBilletScanApi().test.request.url, '/scan/check_api_scan/')
+})
+
+test('credential en http:// ou sans URL : refusée, la clé ne part pas en clair', async () => {
+  for (const baseUrl of ['http://tibillet.test', 'tibillet.test', '']) {
+    const { calls, error } = await run({ resource: 'event', operation: 'list' }, undefined, { baseUrl })
+    assert.equal(calls.length, 0)
+    assert.match(error.message, /doit commencer par https:\/\//)
+  }
 })
 
 // ===================== Événement =====================

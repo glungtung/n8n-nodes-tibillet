@@ -29,7 +29,14 @@ export async function apiRequest(
   options: { body?: IDataObject; qs?: IDataObject; headers?: IDataObject; fullResponse?: boolean } = {},
 ): Promise<any> {
   const creds = await ctx.getCredentials(credential)
-  const baseURL = String(creds.baseUrl || '').replace(/\/+$/, '')
+  const baseURL = String(creds.baseUrl || '').trim().replace(/\/+$/, '')
+  // HTTPS obligatoire : chaque requête porte la clé.
+  if (!/^https:\/\/[^/\s]+/i.test(baseURL)) {
+    throw new NodeOperationError(
+      ctx.getNode(),
+      "URL de l'instance invalide dans la credential TiBillet : elle doit commencer par https://",
+    )
+  }
   const request: IHttpRequestOptions = { method, baseURL, url: path, json: true }
   if (options.body !== undefined) request.body = options.body
   if (options.qs !== undefined) request.qs = options.qs

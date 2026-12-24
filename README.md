@@ -28,7 +28,7 @@ Les webhooks TiBillet ne sont pas signés : l'URL du déclencheur sert de secret
 
 ## Credentials
 
-- `TiBillet API` : **Base URL** de l'instance (ex. `https://lespass.demo-tibillet.ovh`) et **API Key**. Dans l'admin, cocher les droits des ressources utilisées (Événements, Produits, Réservations, Adhésions, Bénévolat) et, pour créditer, l'actif autorisé
+- `TiBillet API` : **Base URL** de l'instance, en `https://` (ex. `https://lespass.demo-tibillet.ovh`) et **API Key**. Dans l'admin, cocher les droits des ressources utilisées (Événements, Produits, Réservations, Adhésions, Bénévolat) et, pour créditer, l'actif autorisé
 - `TiBillet Scan API` (ressource Scan seulement) : clé d'un appareil de scan. Créer l'appareil dans l'admin, ouvrir dans les 5 minutes l'adresse `https://<lieu>/scan/<jeton>/pair` de son QR code d'appairage : la réponse contient `api_key` (utilisable une seule fois)
 
 Une credential par instance (démo / prod).

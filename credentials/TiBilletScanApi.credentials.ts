@@ -26,7 +26,7 @@ export class TiBilletScanApi implements ICredentialType {
       type: 'string',
       default: 'https://lespass.demo-tibillet.ovh',
       placeholder: 'https://lespass.demo-tibillet.ovh',
-      description: "URL de l'instance TiBillet, sans slash final",
+      description: "URL de l'instance TiBillet, en https://, sans slash final",
       required: true,
     },
     {
