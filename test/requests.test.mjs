@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 
 const require = createRequire(import.meta.url)
-const { NodeHelpers } = require('n8n-workflow')
+const { NodeHelpers, Workflow } = require('n8n-workflow')
 const { TiBillet } = require('../dist/nodes/TiBillet/TiBillet.node.js')
 const { TiBilletTrigger } = require('../dist/nodes/TiBilletTrigger/TiBilletTrigger.node.js')
 const { TiBilletApi } = require('../dist/credentials/TiBilletApi.credentials.js')
@@ -92,6 +92,23 @@ test('description : la clé de scan ne sert qu\'à la ressource Scan', () => {
   assert.equal(new TiBilletApi().authenticate.properties.headers.Authorization, '=Api-Key {{$credentials.apiKey}}')
   assert.equal(new TiBilletScanApi().authenticate.properties.headers.Authorization, '=Api-Key {{$credentials.apiKey}}')
   assert.equal(new TiBilletScanApi().test.request.url, '/scan/check_api_scan/')
+})
+
+test('credential : la clé API est testée sur la route keytest, sans lire la réponse', () => {
+  const { request, rules } = new TiBilletApi().test
+  assert.equal(request.url, '/api/user/keytest/')
+  assert.equal(rules, undefined)
+})
+
+test('credential en http:// : le test des deux clés part en https://', () => {
+  const { expression } = new Workflow({ nodes: [], connections: {}, active: false, nodeTypes: {} })
+  for (const { test: { request } } of [new TiBilletApi(), new TiBilletScanApi()]) {
+    const resolve = (baseUrl) =>
+      expression.getParameterValue(request.baseURL, null, 0, 0, 'n8n', [], 'internal', { $credentials: { baseUrl } })
+    assert.equal(resolve('http://tibillet.test'), 'https://tibillet.test')
+    assert.equal(resolve(' HTTP://tibillet.test/'), 'https://tibillet.test/')
+    assert.equal(resolve('https://tibillet.test'), 'https://tibillet.test')
+  }
 })
 
 test('credential en http:// ou sans URL : refusée, la clé ne part pas en clair', async () => {

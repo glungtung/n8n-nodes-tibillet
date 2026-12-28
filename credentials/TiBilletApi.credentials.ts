@@ -1,5 +1,6 @@
 import type {
   IAuthenticateGeneric,
+  ICredentialTestRequest,
   ICredentialType,
   INodeProperties,
 } from 'n8n-workflow'
@@ -39,6 +40,16 @@ export class TiBilletApi implements ICredentialType {
       headers: {
         Authorization: '=Api-Key {{$credentials.apiKey}}',
       },
+    },
+  }
+
+  // Répond 200 si la clé est valide, même sans aucun droit (403 sinon). Ne pas se fier à
+  // ip_valid dans la réponse : il est faux pour une clé sans restriction d'adresse IP.
+  // https:// forcé : ce test envoie la clé, qui ne doit pas partir en clair.
+  test: ICredentialTestRequest = {
+    request: {
+      baseURL: '={{$credentials.baseUrl.replace(/^\\s*http:/i, "https:")}}',
+      url: '/api/user/keytest/',
     },
   }
 }

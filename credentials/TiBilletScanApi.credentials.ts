@@ -50,9 +50,10 @@ export class TiBilletScanApi implements ICredentialType {
   }
 
   // Renvoie le nom de l'appareil si la clé est valide (403 sinon).
+  // https:// forcé : ce test envoie la clé, qui ne doit pas partir en clair.
   test: ICredentialTestRequest = {
     request: {
-      baseURL: '={{$credentials.baseUrl}}',
+      baseURL: '={{$credentials.baseUrl.replace(/^\\s*http:/i, "https:")}}',
       url: '/scan/check_api_scan/',
     },
   }
