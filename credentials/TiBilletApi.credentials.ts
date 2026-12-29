@@ -13,7 +13,7 @@ export class TiBilletApi implements ICredentialType {
 
   icon: Icon = { light: 'file:../nodes/TiBillet/tibillet.svg', dark: 'file:../nodes/TiBillet/tibillet.svg' }
 
-  documentationUrl = 'https://github.com/TiBillet/Lespass/blob/main/api_v2/README.md'
+  documentationUrl = 'https://github.com/glungtung/n8n-nodes-tibillet/blob/main/docs/en/getting-started.md'
 
   properties: INodeProperties[] = [
     {

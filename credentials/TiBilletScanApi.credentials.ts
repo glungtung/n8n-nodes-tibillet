@@ -13,7 +13,7 @@ export class TiBilletScanApi implements ICredentialType {
 
   icon: Icon = { light: 'file:../nodes/TiBillet/tibillet.svg', dark: 'file:../nodes/TiBillet/tibillet.svg' }
 
-  documentationUrl = 'https://github.com/TiBillet/Lespass/blob/main/BaseBillet/views_scan.py'
+  documentationUrl = 'https://github.com/glungtung/n8n-nodes-tibillet/blob/main/docs/en/access-control.md'
 
   properties: INodeProperties[] = [
     {

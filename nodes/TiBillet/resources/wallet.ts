@@ -19,7 +19,7 @@ export const walletProperties: INodeProperties[] = [
     type: 'string',
     default: '',
     required: true,
-    description: 'UUID of the asset to refill (gift currency or time currency). The API key must be allowed to use this asset.',
+    description: 'UUID of the asset to refill (gift currency, time currency or loyalty points). The API key must be allowed to use this asset.',
   }),
   field(R, ['refill'], {
     displayName: 'Amount',
@@ -28,7 +28,7 @@ export const walletProperties: INodeProperties[] = [
     default: 1,
     required: true,
     typeOptions: { minValue: 1, maxValue: 10000 },
-    description: 'Whole number, in the raw unit of the asset (sent as is to Fedow, 10000 at most)',
+    description: 'Whole number, in hundredths of the asset (100 adds 1.00 to the wallet), 10000 at most',
   }),
   field(R, ['refill'], {
     displayName: 'Idempotency Key',
