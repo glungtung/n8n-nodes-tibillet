@@ -118,7 +118,9 @@ export class TiBillet implements INodeType {
         // générique « Bad request », et code HTTP (stable) pour brancher la suite dessus.
         const { message, statusCode } = describeError(error)
         if (this.continueOnFail()) {
-          out.push({ json: { error: message, statusCode }, pairedItem: { item: i } })
+          // n8n n'envoie vers la sortie d'erreur que les items dont `error` est le seul champ.
+          const toErrorOutput = this.getNode().onError === 'continueErrorOutput'
+          out.push({ json: toErrorOutput ? { error: message } : { error: message, statusCode }, pairedItem: { item: i } })
           continue
         }
         throw new NodeOperationError(this.getNode(), message, { itemIndex: i })

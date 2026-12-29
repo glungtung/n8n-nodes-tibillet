@@ -30,11 +30,11 @@ function httpError(status, data) {
  * Exécute le node avec des paramètres (un item). `respond(request)` renvoie la réponse
  * (ou lève une erreur). Rend { output, calls, error }.
  */
-async function run(params, respond = () => ({}), { continueOnFail = false, baseUrl } = {}) {
+async function run(params, respond = () => ({}), { continueOnFail = false, onError, baseUrl } = {}) {
   const calls = []
   const ctx = {
     getInputData: () => [{ json: {} }],
-    getNode: () => ({ id: '1', name: 'TiBillet', type: 'n8n-nodes-tibillet.tiBillet', typeVersion: 1, position: [0, 0], parameters: {} }),
+    getNode: () => ({ id: '1', name: 'TiBillet', type: 'n8n-nodes-tibillet.tiBillet', typeVersion: 1, position: [0, 0], parameters: {}, onError }),
     getNodeParameter: (name, _i, fallback) => (name in params ? params[name] : fallback),
     getCredentials: async (name) => ({ baseUrl: baseUrl ?? `https://${name}.test/`, apiKey: 'secret' }),
     continueOnFail: () => continueOnFail,
@@ -660,6 +660,15 @@ test('erreurs : champs DRF lisibles et code HTTP en continueOnFail', async () =>
     { continueOnFail: true },
   )
   assert.deepEqual(output, [{ error: 'underName: email is required. | Complet.', statusCode: 400 }])
+})
+
+test('erreurs : vers la sortie d\'erreur de n8n, seul le champ error', async () => {
+  // Avec un autre champ, n8n envoie l'item vers la sortie normale.
+  const options = { continueOnFail: true, onError: 'continueErrorOutput' }
+  const refused = await run({ resource: 'reservation', operation: 'get', uuid: RESA }, () => { throw httpError(400, { non_field_errors: ['Complet.'] }) }, options)
+  assert.deepEqual(refused.output, [{ error: 'Complet.' }])
+  const invalid = await run({ resource: 'reservation', operation: 'get', uuid: 'a/b' }, undefined, options)
+  assert.deepEqual(Object.keys(invalid.output[0]), ['error'])
 })
 
 test('erreurs : detail, API de scan, page HTML, texte, 403 expliqué', async () => {
