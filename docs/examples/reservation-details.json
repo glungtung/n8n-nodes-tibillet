@@ -1,0 +1,129 @@
+{
+  "name": "TiBillet: details of each reservation",
+  "nodes": [
+    {
+      "id": "3b0649c7-2650-c313-a357-338dcdfb64ec",
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -240
+      ],
+      "parameters": {
+        "content": "### Get the details of each reservation\n1. Choose your **TiBillet API** credential in the two TiBillet nodes\n2. After the last node, add your spreadsheet, your email or your database. Save by `uuid`: update the line if it exists, because the same reservation can arrive several times\n3. Publish the workflow\n\nRights needed on the key: Webhooks and Bookings",
+        "width": 640,
+        "height": 180
+      }
+    },
+    {
+      "id": "ff0fd9e6-3075-a1df-9e1d-108185f13d9b",
+      "name": "On each reservation",
+      "type": "n8n-nodes-tibillet.tiBilletTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "events": "reservation"
+      },
+      "webhookId": "6f0f3a52-3d0e-4c55-9b1e-2f1d5f6a7b80"
+    },
+    {
+      "id": "43645c4b-0ed1-26cb-ed45-610a98d3069f",
+      "name": "Get the reservation",
+      "type": "n8n-nodes-tibillet.tiBillet",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "resource": "reservation",
+        "operation": "get",
+        "uuid": "={{ $json.uuid }}"
+      }
+    },
+    {
+      "id": "e8e6a1b9-dbbd-10ed-e388-e2c2c0b231f9",
+      "name": "Keep the useful fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b8d15860-ceaa-90f2-d78e-a10c5333f10b",
+              "name": "uuid",
+              "value": "={{ $json.identifier }}",
+              "type": "string"
+            },
+            {
+              "id": "68b69fe9-8de1-9b13-1fc6-977571a5f7f5",
+              "name": "event",
+              "value": "={{ $json.reservationFor.name }}",
+              "type": "string"
+            },
+            {
+              "id": "926371a5-4578-dc9d-d524-a6b7ed3918bd",
+              "name": "email",
+              "value": "={{ $json.underName.email }}",
+              "type": "string"
+            },
+            {
+              "id": "1564bffa-fbcd-d0c3-adf7-d406913c3648",
+              "name": "places",
+              "value": "={{ $json.reservedTicket.reduce((total, ticket) => total + ticket.ticketQuantity, 0) }}",
+              "type": "number"
+            },
+            {
+              "id": "fed45401-4090-cd5c-fe05-8e8d98461283",
+              "name": "totalPrice",
+              "value": "={{ $json.totalPrice }}",
+              "type": "string"
+            },
+            {
+              "id": "09beedd3-defd-9323-50e7-4c52982fe2a5",
+              "name": "status",
+              "value": "={{ $json.reservationStatus.replace('https://schema.org/', '') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "On each reservation": {
+      "main": [
+        [
+          {
+            "node": "Get the reservation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get the reservation": {
+      "main": [
+        [
+          {
+            "node": "Keep the useful fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

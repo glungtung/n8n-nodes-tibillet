@@ -40,7 +40,7 @@ npm link n8n-nodes-tibillet
 
 GitHub Actions publishes to npm (`.github/workflows/publish.yml`), with a provenance statement: n8n requires it to verify a node. Do not run `npm publish` from a computer.
 
-1. Change the version: `npm version 0.11.0 --no-git-tag-version`, then commit and push to `main`
+1. Change the version: `npm version 0.11.0 --no-git-tag-version`, then commit and push to `main`. For 0.10.0, only remove the note "not published yet" at the top of `docs/en/README.md` and `docs/fr/README.md`
 2. Wait for the CI to pass
 3. Push the tag: `git tag v0.11.0 && git push origin v0.11.0`
 

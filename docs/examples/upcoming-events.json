@@ -1,0 +1,116 @@
+{
+  "name": "TiBillet: list the upcoming events",
+  "nodes": [
+    {
+      "id": "3b0649c7-2650-c313-a357-338dcdfb64ec",
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -200
+      ],
+      "parameters": {
+        "content": "### List the upcoming events\nChoose your **TiBillet API** credential in the node **Get the events**, then click **Execute workflow**.\n\nRight needed on the key: Events",
+        "width": 420,
+        "height": 140
+      }
+    },
+    {
+      "id": "a6122a65-eaa6-76f7-00ae-68d393054a37",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "0dd73604-afd9-cca1-56bd-82e068528d62",
+      "name": "Get the events",
+      "type": "n8n-nodes-tibillet.tiBillet",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "resource": "event",
+        "operation": "list",
+        "filters": {
+          "onlyFuture": true
+        }
+      }
+    },
+    {
+      "id": "e8e6a1b9-dbbd-10ed-e388-e2c2c0b231f9",
+      "name": "Keep the useful fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a4c7814f-b3bf-329d-ddc1-63bdd98dfdec",
+              "name": "name",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "23287f9f-5546-3c1e-ff27-7ca8cc64836e",
+              "name": "startDate",
+              "value": "={{ $json.startDate }}",
+              "type": "string"
+            },
+            {
+              "id": "559d7fb6-4282-0fa1-e4ac-daf31b739d63",
+              "name": "place",
+              "value": "={{ $json.location?.address?.name }}",
+              "type": "string"
+            },
+            {
+              "id": "09585f1c-767e-ed1d-6712-931e3f930587",
+              "name": "url",
+              "value": "={{ $json.url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Get the events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get the events": {
+      "main": [
+        [
+          {
+            "node": "Keep the useful fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "name": "TiBillet: registration form",
+  "nodes": [
+    {
+      "id": "3b0649c7-2650-c313-a357-338dcdfb64ec",
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -330
+      ],
+      "parameters": {
+        "content": "### Book places from an n8n form\n1. In **Create the reservation**, choose your **TiBillet API** credential and fill in **Rate (UUID)** with a free rate\n2. Click **Execute workflow** to try the form\n3. Publish the workflow, then share the production URL of the form\n\nIf TiBillet refuses (for example when the event is full), the visitor sees the reason.\n\nRight needed on the key: Bookings",
+        "width": 640,
+        "height": 190
+      }
+    },
+    {
+      "id": "a96005bf-7f6f-4b6f-3948-5a58ecf911dc",
+      "name": "Registration form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "formTitle": "Registration",
+        "formDescription": "Book your places. You will receive your tickets by email.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Places",
+              "fieldType": "number",
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "webhookId": "9c1b7e44-5a0b-4a77-8f0a-0d3c6a5e1f22"
+    },
+    {
+      "id": "06ee84c8-b852-f725-c05c-13fe7393d4f8",
+      "name": "Create the reservation",
+      "type": "n8n-nodes-tibillet.tiBillet",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "resource": "reservation",
+        "operation": "create",
+        "email": "={{ $json.Email }}",
+        "priceUuid": "",
+        "eventUuid": "",
+        "quantity": "={{ $json.Places }}",
+        "additionalFields": {}
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "6205cf94-36ae-e7cc-b427-79ac5e69bd3f",
+      "name": "Registered",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [
+        480,
+        -100
+      ],
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "You are registered",
+        "completionMessage": "=Your {{ $json.reservedTicket[0].ticketQuantity }} place(s) for \"{{ $json.reservationFor.name }}\" are booked.",
+        "options": {}
+      }
+    },
+    {
+      "id": "f48b2061-84b7-4429-8345-2ea4c3e88a3a",
+      "name": "Refused",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [
+        480,
+        100
+      ],
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Registration refused",
+        "completionMessage": "={{ $json.error }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Registration form": {
+      "main": [
+        [
+          {
+            "node": "Create the reservation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create the reservation": {
+      "main": [
+        [
+          {
+            "node": "Registered",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Refused",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
