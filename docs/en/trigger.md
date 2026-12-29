@@ -58,7 +58,7 @@ For the name of the event, the email address or the number of places, add a *TiB
 - The same reservation or membership can arrive several times, for example when it changes. Save it by `uuid`: update the line if it exists, instead of adding one
 - TiBillet waits 2 seconds at most, and turns off the webhook at the first failure, for example if n8n is stopped
 - The webhooks are not signed: anyone who knows the address of the trigger can call it. Do not share it
-- A reservation added in the TiBillet admin, or sold at the cash register, sends no webhook
+- A reservation added in the TiBillet admin sends no webhook
 - For now, TiBillet can lose the webhook of a reservation, see [issue 555](https://github.com/TiBillet/Lespass/issues/555). To miss nothing, also run a workflow every day with *Reservation*, *Get Many*
 
 ## Nothing arrives anymore

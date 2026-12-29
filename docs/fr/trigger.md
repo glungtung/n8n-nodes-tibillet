@@ -58,7 +58,7 @@ Pour le nom de l'événement, l'adresse e-mail ou le nombre de places, ajouter u
 - La même réservation ou adhésion peut arriver plusieurs fois, par exemple quand elle change. L'enregistrer par `uuid` : modifier la ligne si elle existe, au lieu d'en ajouter une
 - TiBillet attend 2 secondes au plus, et désactive le webhook au premier échec, par exemple si n8n est arrêté
 - Les webhooks ne sont pas signés : toute personne qui connaît l'adresse du déclencheur peut l'appeler. Ne pas la diffuser
-- Une réservation ajoutée dans l'admin TiBillet, ou vendue à la caisse, n'envoie pas de webhook
+- Une réservation ajoutée dans l'admin TiBillet n'envoie pas de webhook
 - Pour l'instant, TiBillet peut perdre le webhook d'une réservation, voir l'[issue 555](https://github.com/TiBillet/Lespass/issues/555). Pour ne rien manquer, lancer aussi chaque jour un workflow avec *Reservation*, *Get Many*
 
 ## Plus rien n'arrive
