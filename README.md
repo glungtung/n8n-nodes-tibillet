@@ -21,6 +21,11 @@ Dans n8n : *Settings, Community nodes, Install*, puis le nom du paquet `n8n-node
 
 Plus un déclencheur **TiBillet Trigger** : reçoit les webhooks TiBillet et démarre le workflow, pour les réservations, les adhésions ou les deux.
 
+- Avec une credential `TiBillet API` : les webhooks sont créés à l'activation du workflow et supprimés à son arrêt. TiBillet doit proposer la route `/api/v2/webhooks/`
+- Sans credential : copier l'URL de production du déclencheur dans l'admin TiBillet (Webhooks), une fois par type
+
+Ce que le workflow reçoit :
+
 - Réservation confirmée : `object`, `uuid`, `state`, `datetime`
 - Adhésion confirmée : toute la fiche, dont `custom_form` (réponses au formulaire complémentaire, par libellé de question). Le webhook repart à chaque modification de l'adhésion : enregistrer par `uuid`
 
@@ -28,7 +33,7 @@ Les webhooks TiBillet ne sont pas signés : l'URL du déclencheur sert de secret
 
 ## Credentials
 
-- `TiBillet API` : **Base URL** de l'instance, en `https://` (ex. `https://lespass.demo-tibillet.ovh`) et **API Key**. Dans l'admin, cocher les droits des ressources utilisées (Événements, Produits, Réservations, Adhésions, Bénévolat) et, pour créditer, l'actif autorisé
+- `TiBillet API` : **Base URL** de l'instance, en `https://` (ex. `https://lespass.demo-tibillet.ovh`) et **API Key**. Dans l'admin, cocher les droits des ressources utilisées (Événements, Produits, Réservations, Adhésions, Bénévolat) et, pour créditer, l'actif autorisé. Pour le déclencheur, cocher Webhooks, plus Réservations ou Adhésions selon les webhooks voulus
 - `TiBillet Scan API` (ressource Scan seulement) : clé d'un appareil de scan. Créer l'appareil dans l'admin, ouvrir dans les 5 minutes l'adresse `https://<lieu>/scan/<jeton>/pair` de son QR code d'appairage : la réponse contient `api_key` (utilisable une seule fois)
 
 Une credential par instance (démo / prod).

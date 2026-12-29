@@ -1,6 +1,7 @@
 import type {
   IDataObject,
   IExecuteFunctions,
+  IHookFunctions,
   IHttpRequestMethods,
   IHttpRequestOptions,
   INodeProperties,
@@ -22,7 +23,7 @@ export type Result = IDataObject | IDataObject[]
  * « Authorization: Api-Key <clé> » (même format pour la clé API et la clé de scan).
  */
 export async function apiRequest(
-  ctx: IExecuteFunctions,
+  ctx: IExecuteFunctions | IHookFunctions,
   credential: CredentialName,
   method: IHttpRequestMethods,
   path: string,

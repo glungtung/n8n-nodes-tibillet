@@ -29,7 +29,7 @@ export class TiBilletApi implements ICredentialType {
       typeOptions: { password: true },
       default: '',
       description:
-        "Clé API TiBillet (format prefix.secret). Cocher dans l'admin les droits des ressources utilisées (Événements, Produits, Réservations, Adhésions, Bénévolat) et, pour créditer, l'actif autorisé.",
+        "Clé API TiBillet (format prefix.secret). Cocher dans l'admin les droits des ressources utilisées (Événements, Produits, Réservations, Adhésions, Bénévolat, Webhooks pour le déclencheur) et, pour créditer, l'actif autorisé.",
       required: true,
     },
   ]

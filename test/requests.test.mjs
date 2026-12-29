@@ -714,3 +714,78 @@ test('trigger : filtre par type, acquitte les autres sans lancer le workflow', a
   const all = await fire('all', { object: 'reservation', uuid: RESA })
   assert.equal(all.workflowData[0][0].json.uuid, RESA)
 })
+
+/**
+ * Appelle une méthode du déclencheur (checkExists, create, delete) comme n8n.
+ * `webhooks` : ceux que TiBillet connaît déjà. `respond` remplace la réponse de TiBillet.
+ */
+async function hook(method, { events = 'all', manual = false, webhooks = [], respond } = {}) {
+  const calls = []
+  const node = { id: '1', name: 'TiBillet Trigger', type: 't', typeVersion: 1, position: [0, 0], parameters: {} }
+  if (!manual) node.credentials = { tiBilletApi: { id: '1', name: 'TiBillet' } }
+  const ctx = {
+    getNode: () => node,
+    getNodeParameter: () => events,
+    getNodeWebhookUrl: () => HOOK,
+    getCredentials: async () => ({ baseUrl: 'https://x.test', apiKey: 'k' }),
+    helpers: {
+      httpRequestWithAuthentication: async (credential, request) => {
+        calls.push({ credential, ...request })
+        return respond ? respond(request) : { results: webhooks }
+      },
+    },
+  }
+  try {
+    return { result: await new TiBilletTrigger().webhookMethods.default[method].call(ctx), calls }
+  } catch (error) {
+    return { error, calls }
+  }
+}
+const HOOK = 'https://n8n.test/webhook/abc/tibillet'
+const WEBHOOK = (identifier, object, { target = HOOK, active = true } = {}) => ({
+  identifier, object, target, additionalProperty: [PROP('active', active)],
+})
+
+test('trigger sans credential : aucun appel, l\'URL reste copiée à la main', async () => {
+  assert.deepEqual(new TiBilletTrigger().description.credentials, [{ name: 'tiBilletApi', required: false }])
+  // checkExists répond oui : n8n n'appelle pas create.
+  for (const method of ['checkExists', 'delete']) {
+    assert.deepEqual(await hook(method, { manual: true }), { result: true, calls: [] })
+  }
+})
+
+test('trigger activé : un webhook par type demandé, vers son URL', async () => {
+  const bodies = async (events) => (await hook('create', { events })).calls.map(({ method, url, body }) => [method, url, body])
+  const post = (object) => ['POST', '/api/v2/webhooks/', { object, target: HOOK }]
+  assert.deepEqual(await bodies('all'), [post('reservation'), post('membership')])
+  assert.deepEqual(await bodies('membership'), [post('membership')])
+})
+
+test('trigger déjà en place : chaque type demandé doit avoir son webhook actif', async () => {
+  const exists = async (events, webhooks) => (await hook('checkExists', { events, webhooks })).result
+  const resa = WEBHOOK('1', 'reservation')
+  assert.equal(await exists('all', [resa, WEBHOOK('2', 'membership')]), true)
+  assert.equal(await exists('reservation', [resa]), true)
+  assert.equal(await exists('all', [resa]), false)
+  assert.equal(await exists('all', [resa, WEBHOOK('2', 'membership', { active: false })]), false)
+  assert.equal(await exists('reservation', [WEBHOOK('1', 'reservation', { target: 'https://autre.test/' })]), false)
+})
+
+test('trigger arrêté : supprime ses webhooks, pas ceux des autres', async () => {
+  const webhooks = [
+    WEBHOOK('1', 'reservation'),
+    WEBHOOK('2', 'membership', { target: 'https://autre.test/' }),
+    WEBHOOK('3', 'membership', { active: false }),
+  ]
+  const { calls } = await hook('delete', { webhooks })
+  assert.deepEqual(calls.slice(1).map(({ method, url }) => [method, url]), [
+    ['DELETE', '/api/v2/webhooks/1/'],
+    ['DELETE', '/api/v2/webhooks/3/'],
+  ])
+})
+
+test('trigger : une erreur de TiBillet reste lisible à l\'activation', async () => {
+  const failure = (status, data) => hook('create', { respond: () => { throw httpError(status, data) } })
+  assert.match((await failure(403, { detail: 'Droit manquant' })).error.message, /^Droit manquant \(clé refusée/)
+  assert.match((await failure(404, '<html>')).error.message, /ne sait pas encore créer un webhook/)
+})

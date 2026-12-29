@@ -15,7 +15,7 @@ export class TiBilletScanApi implements ICredentialType {
   properties: INodeProperties[] = [
     {
       displayName:
-        "Clé d'un appareil de scan. Dans l'admin TiBillet, créer un appareil (Scan app) : son QR code d'appairage contient une adresse https://<lieu>/scan/<jeton>/pair. L'ouvrir dans un navigateur dans les 5 minutes (une seule fois) : la réponse contient api_key. Archiver l'appareil dans l'admin coupe la clé.",
+        "Clé d'un appareil de scan. Dans l'admin TiBillet, créer un appareil (Scan app) : son QR code d'appairage contient une adresse https://LIEU/scan/JETON/pair. L'ouvrir dans un navigateur dans les 5 minutes (une seule fois) : la réponse contient api_key. Archiver l'appareil dans l'admin coupe la clé.",
       name: 'notice',
       type: 'notice',
       default: '',
