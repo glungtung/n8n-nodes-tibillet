@@ -1,0 +1,27 @@
+# Publishes the package to npm when a version tag is pushed (v0.10.0, v0.11.0...).
+# npm trusts this repository and this file name (see DEVELOPMENT.md): no token to store.
+name: Publish
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+  id-token: write # proves to npm that the package comes from this repository
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 'lts/*'
+          package-manager-cache: false # no cache for a release
+      - name: Check that the tag matches the version in package.json
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+      - run: npm ci --ignore-scripts # no third-party script in a job that can publish
+      - run: npm test
+      # --provenance: fails if npm cannot prove where the package comes from (required by n8n).
+      - run: npm publish --provenance
