@@ -33,20 +33,20 @@ export const eventProperties: INodeProperties[] = [
   operations(
     R,
     [
-      { name: 'Créer', value: 'create', action: 'Créer un événement (avec tarif optionnel)' },
-      { name: 'Lister', value: 'list', action: 'Lister les événements publiés' },
-      { name: 'Lire', value: 'get', action: 'Lire un événement' },
-      { name: 'Modifier', value: 'update', action: 'Modifier un événement' },
-      { name: 'Dépublier (annuler)', value: 'cancel', action: 'Dépublier un événement' },
-      { name: 'Republier', value: 'publish', action: 'Republier un événement' },
-      { name: 'Lier un produit', value: 'linkProduct', action: 'Lier un produit à un événement' },
+      { name: 'Create', value: 'create', action: 'Create an event (with an optional rate)' },
       {
-        name: 'Supprimer',
+        name: 'Delete',
         value: 'delete',
-        action: 'Supprimer un événement',
+        action: 'Delete an event',
         description:
-          "Supprime aussi ses actions. Refusé par TiBillet si une réservation existe, même annulée : utiliser alors « Dépublier ».",
+          'Also deletes its actions. TiBillet refuses if a reservation exists, even a cancelled one: use "Unpublish" instead.',
       },
+      { name: 'Get', value: 'get', action: 'Get an event' },
+      { name: 'Get Many', value: 'list', action: 'Get many published events' },
+      { name: 'Link Product', value: 'linkProduct', action: 'Link a product to an event' },
+      { name: 'Republish', value: 'publish', action: 'Republish an event' },
+      { name: 'Unpublish (Cancel)', value: 'cancel', action: 'Unpublish an event' },
+      { name: 'Update', value: 'update', action: 'Update an event' },
     ],
     'create',
   ),
@@ -56,172 +56,172 @@ export const eventProperties: INodeProperties[] = [
     type: 'string',
     default: '',
     required: true,
-    description: "UUID de l'événement (ou son slug, sauf pour Supprimer et Lier un produit)",
+    description: 'UUID of the event (or its slug, except for Delete and Link Product)',
   }),
-  field(R, ['create'], { displayName: 'Nom', name: 'name', type: 'string', default: '', required: true }),
+  field(R, ['create'], { displayName: 'Name', name: 'name', type: 'string', default: '', required: true }),
   field(R, ['create'], {
-    displayName: 'Date de début',
+    displayName: 'Start Date',
     name: 'startDate',
     type: 'dateTime',
     default: '',
     required: true,
   }),
   field(R, ['create'], {
-    displayName: "Prix d'inscription",
+    displayName: 'Registration Price',
     name: 'ticketPrice',
     type: 'string',
     default: '',
     placeholder: '0.00',
     description:
-      "Laisser vide = aucune inscription. Renseigner crée aussi un tarif rattaché : « 0.00 » = gratuit (confirmé sans paiement), une valeur > 0 = payant (à régler sur le site TiBillet). Renvoie tarif_uuid. Ignoré si « Tarif partagé à lier » est renseigné. Si le tarif échoue, l'événement est supprimé.",
+      'Leave empty for no registration. A value also creates a rate linked to the event: "0.00" is free (confirmed without payment), a value above 0 is paid (on the TiBillet website). Returns tarif_uuid. Ignored if "Shared Rate to Link" is set. If the rate cannot be created, the event is deleted.',
   }),
   field(R, ['create'], {
-    displayName: 'Tarif partagé à lier (UUID produit)',
+    displayName: 'Shared Rate to Link (Product UUID)',
     name: 'linkProductId',
     type: 'string',
     default: '',
     description:
-      "UUID d'un produit (tarif) EXISTANT à réutiliser : l'événement est rattaché à ce produit via link-product (aucun tarif orphelin). Prioritaire sur « Prix d'inscription ». Renvoie tarif_uuid.",
+      'UUID of an existing product (rate) to reuse: the event is linked to it through link-product, so no orphan rate is created. Takes priority over "Registration Price". Returns tarif_uuid.',
   }),
   field(R, ['create'], {
-    displayName: 'Champs additionnels',
+    displayName: 'Additional Fields',
     name: 'additionalFields',
     type: 'collection',
-    placeholder: 'Ajouter un champ',
+    placeholder: 'Add Field',
     default: {},
     options: [
-      { displayName: 'Date de fin', name: 'endDate', type: 'dateTime', default: '' },
+      { displayName: 'Description', name: 'description', type: 'string', default: '' },
+      { displayName: 'End Date', name: 'endDate', type: 'dateTime', default: '' },
+      {
+        displayName: 'Keywords',
+        name: 'keywords',
+        type: 'string',
+        default: '',
+        placeholder: 'garden, workshop',
+        description: 'Tags, separated by commas',
+      },
+      { displayName: 'Maximum Capacity', name: 'maximumAttendeeCapacity', type: 'number', default: 0 },
+      {
+        displayName: 'Parent Event (UUID)',
+        name: 'superEvent',
+        type: 'string',
+        default: '',
+        description: 'UUID of the parent event, for an action linked to a workcamp',
+      },
+      {
+        displayName: 'Private',
+        name: 'private',
+        type: 'boolean',
+        default: false,
+        description: 'Whether the event stays private (not shared with the other venues)',
+      },
+      {
+        displayName: 'Short Description',
+        name: 'disambiguatingDescription',
+        type: 'string',
+        default: '',
+        description: 'Summary shown on the event card (250 characters at most)',
+      },
       {
         displayName: 'Type',
         name: 'additionalType',
         type: 'options',
         options: [
-          { name: 'Chantier', value: 'chantier' },
-          { name: 'Action (bénévolat, avec parent)', value: 'action' },
+          { name: 'Action (Volunteering, With Parent)', value: 'action' },
+          { name: 'Catering', value: 'restauration' },
           { name: 'Concert', value: 'concert' },
-          { name: 'Conférence', value: 'conference' },
-          { name: 'Réunion', value: 'reunion' },
+          { name: 'Conference', value: 'conference' },
           { name: 'Festival', value: 'festival' },
-          { name: 'Restauration', value: 'restauration' },
+          { name: 'Meeting', value: 'reunion' },
+          { name: 'Workcamp', value: 'chantier' },
         ],
         default: 'chantier',
-        description: 'Une action demande un événement parent. Un chantier avec un parent devient une action.',
+        description: 'An action needs a parent event. A workcamp with a parent becomes an action.',
       },
       {
-        displayName: 'Événement parent (UUID)',
-        name: 'superEvent',
-        type: 'string',
-        default: '',
-        description: "UUID de l'événement parent, pour une action rattachée à un chantier",
-      },
-      { displayName: 'Jauge max', name: 'maximumAttendeeCapacity', type: 'number', default: 0 },
-      { displayName: 'Description', name: 'description', type: 'string', default: '' },
-      {
-        displayName: 'Description courte',
-        name: 'disambiguatingDescription',
-        type: 'string',
-        default: '',
-        description: "Résumé affiché sur la carte de l'événement (250 caractères au plus)",
-      },
-      {
-        displayName: 'Mots-clés',
-        name: 'keywords',
-        type: 'string',
-        default: '',
-        placeholder: 'jardin, atelier',
-        description: 'Étiquettes, séparées par des virgules',
-      },
-      {
-        displayName: 'Non publié',
+        displayName: 'Unpublished',
         name: 'unpublished',
         type: 'boolean',
         default: false,
-        description: "Whether to create the event without publishing it (brouillon)",
-      },
-      {
-        displayName: 'Privé',
-        name: 'private',
-        type: 'boolean',
-        default: false,
-        description: "Whether the event stays private (non fédéré vers les autres lieux)",
+        description: 'Whether to create the event without publishing it (draft)',
       },
     ],
   }),
   field(R, ['list'], {
-    displayName: 'Filtres',
+    displayName: 'Filters',
     name: 'filters',
     type: 'collection',
-    placeholder: 'Ajouter un filtre',
+    placeholder: 'Add Filter',
     default: {},
     options: [
       {
-        displayName: 'À venir seulement',
+        displayName: 'Upcoming Only',
         name: 'onlyFuture',
         type: 'boolean',
         default: true,
-        description: "Whether to keep only upcoming events (depuis la veille)",
+        description: 'Whether to keep only upcoming events (starting from yesterday)',
       },
       {
-        displayName: 'Dans les N prochains jours',
+        displayName: 'Within the Next N Days',
         name: 'nextDays',
         type: 'number',
         typeOptions: { minValue: 1, maxValue: 366 },
         default: 30,
-        description: "Prioritaire sur « À venir seulement »",
+        description: 'Takes priority over "Upcoming Only"',
       },
       {
-        displayName: 'Texte recherché',
+        displayName: 'Search Text',
         name: 'search',
         type: 'string',
         default: '',
-        description: 'Cherché dans le nom et les descriptions',
+        description: 'Searched in the name and the descriptions',
       },
     ],
   }),
   field(R, ['update'], {
-    displayName: 'Champs à modifier',
+    displayName: 'Update Fields',
     name: 'updateFields',
     type: 'collection',
-    placeholder: 'Ajouter un champ',
+    placeholder: 'Add Field',
     default: {},
     options: [
-      { displayName: 'Nom', name: 'name', type: 'string', default: '', description: 'Change aussi le slug' },
-      { displayName: 'Date de début', name: 'startDate', type: 'dateTime', default: '' },
-      { displayName: 'Date de fin', name: 'endDate', type: 'dateTime', default: '' },
       { displayName: 'Description', name: 'description', type: 'string', default: '' },
+      { displayName: 'End Date', name: 'endDate', type: 'dateTime', default: '' },
       {
-        displayName: 'Description courte',
+        displayName: 'Keywords',
+        name: 'keywords',
+        type: 'string',
+        default: '',
+        description: 'Replace all the current tags (separated by commas)',
+      },
+      { displayName: 'Maximum Capacity', name: 'maximumAttendeeCapacity', type: 'number', default: 0 },
+      { displayName: 'Name', name: 'name', type: 'string', default: '', description: 'Also changes the slug' },
+      {
+        displayName: 'Short Description',
         name: 'disambiguatingDescription',
         type: 'string',
         default: '',
       },
-      { displayName: 'Jauge max', name: 'maximumAttendeeCapacity', type: 'number', default: 0 },
+      { displayName: 'Start Date', name: 'startDate', type: 'dateTime', default: '' },
       {
-        displayName: 'Mots-clés',
-        name: 'keywords',
-        type: 'string',
-        default: '',
-        description: 'Remplacent toutes les étiquettes actuelles (séparées par des virgules)',
-      },
-      {
-        displayName: 'Statut',
+        displayName: 'Status',
         name: 'eventStatus',
         type: 'options',
         options: [
-          { name: 'Programmé (publié)', value: 'EventScheduled' },
-          { name: 'Annulé (dépublié)', value: 'EventCancelled' },
+          { name: 'Scheduled (Published)', value: 'EventScheduled' },
+          { name: 'Cancelled (Unpublished)', value: 'EventCancelled' },
         ],
         default: 'EventScheduled',
       },
     ],
   }),
   field(R, ['linkProduct'], {
-    displayName: 'Produit (UUID)',
+    displayName: 'Product (UUID)',
     name: 'productId',
     type: 'string',
     default: '',
     required: true,
-    description: "UUID du produit (tarif) à proposer sur l'événement. Renvoie tarif_uuid.",
+    description: 'UUID of the product (rate) to offer on the event. Returns tarif_uuid.',
   }),
 ]
 
@@ -250,7 +250,7 @@ async function create(ctx: IExecuteFunctions, i: number): Promise<IDataObject> {
   const type = rawType.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   const superEvent = String(add.superEvent ?? '').trim()
   if (type === 'action' && !superEvent) {
-    throw fail(ctx, 'Une action doit avoir un événement parent (champ « Événement parent »).', i)
+    throw fail(ctx, 'An action must have a parent event ("Parent Event" field).', i)
   }
   if (SCHEMA_TYPES[type]) body['@type'] = SCHEMA_TYPES[type]
   // Autre valeur : transmise telle quelle comme libellé de catégorie TiBillet (ex : volontariat).
@@ -268,7 +268,7 @@ async function create(ctx: IExecuteFunctions, i: number): Promise<IDataObject> {
   // Tarif d'inscription : produit partagé existant (link-product), ou tarif dédié créé ici.
   // Contrôlé avant de créer l'événement, pour ne pas en créer un pour rien.
   const linkProductId = String(ctx.getNodeParameter('linkProductId', i, '') ?? '').trim()
-  const productId = linkProductId ? cleanId(ctx, linkProductId, 'Tarif partagé', i) : ''
+  const productId = linkProductId ? cleanId(ctx, linkProductId, 'shared rate', i) : ''
   const rawPrice = ctx.getNodeParameter('ticketPrice', i, '')
   const price = !productId && String(rawPrice ?? '').trim() !== '' ? checkedPrice(ctx, rawPrice, i) : ''
 
@@ -294,11 +294,11 @@ async function create(ctx: IExecuteFunctions, i: number): Promise<IDataObject> {
     } catch {
       throw fail(
         ctx,
-        `Le tarif n'a pas pu être créé (${reason}) et l'événement ${eventId} n'a pas pu être supprimé : à supprimer dans TiBillet.`,
+        `The rate could not be created (${reason}) and the event ${eventId} could not be deleted: delete it in TiBillet.`,
         i,
       )
     }
-    throw fail(ctx, `Le tarif n'a pas pu être créé (${reason}). L'événement a été supprimé.`, i)
+    throw fail(ctx, `The rate could not be created (${reason}). The event was deleted.`, i)
   }
   return event
 }
@@ -315,7 +315,7 @@ export async function event(ctx: IExecuteFunctions, operation: string, i: number
     return results(await apiRequest(ctx, API, 'GET', '/api/v2/events/', { qs }))
   }
 
-  const uuid = cleanId(ctx, ctx.getNodeParameter('uuid', i), "UUID de l'événement", i)
+  const uuid = cleanId(ctx, ctx.getNodeParameter('uuid', i), 'event UUID', i)
   const path = `/api/v2/events/${uuid}/`
 
   if (operation === 'get') return apiRequest(ctx, API, 'GET', path)
@@ -329,7 +329,7 @@ export async function event(ctx: IExecuteFunctions, operation: string, i: number
     if (fields.maximumAttendeeCapacity !== undefined) body.maximumAttendeeCapacity = fields.maximumAttendeeCapacity
     if (fields.keywords !== undefined) body.keywords = keywords(fields.keywords)
     if (fields.eventStatus) body.eventStatus = `https://schema.org/${fields.eventStatus as string}`
-    if (Object.keys(body).length === 0) throw fail(ctx, 'Aucun champ à modifier.', i)
+    if (Object.keys(body).length === 0) throw fail(ctx, 'No field to update.', i)
     return apiRequest(ctx, API, 'PATCH', path, { body })
   }
 
@@ -337,7 +337,7 @@ export async function event(ctx: IExecuteFunctions, operation: string, i: number
   if (operation === 'publish') return apiRequest(ctx, API, 'PATCH', path, { body: { eventStatus: SCHEDULED } })
 
   if (operation === 'linkProduct') {
-    const productId = cleanId(ctx, ctx.getNodeParameter('productId', i), 'UUID du produit', i)
+    const productId = cleanId(ctx, ctx.getNodeParameter('productId', i), 'product UUID', i)
     const { linked, tarifUuid } = await linkProduct(ctx, uuid, productId)
     return { ...linked, tarif_uuid: tarifUuid }
   }
@@ -347,15 +347,17 @@ export async function event(ctx: IExecuteFunctions, operation: string, i: number
       return deleted(await apiRequest(ctx, API, 'DELETE', path), uuid)
     } catch (error) {
       // Une réservation protège l'événement en base, et TiBillet répond 500 sans explication.
-      if (describeError(error).statusCode !== 500) throw error
+      const { message, statusCode } = describeError(error)
       throw fail(
         ctx,
-        "Suppression refusée par TiBillet (erreur 500) : l'événement, ou une de ses actions, a sans doute déjà une réservation (même annulée). Utiliser « Dépublier » à la place.",
+        statusCode === 500
+          ? 'TiBillet refused the deletion (error 500): the event, or one of its actions, probably already has a reservation (even a cancelled one). Use "Unpublish" instead.'
+          : message,
         i,
-        500,
+        statusCode,
       )
     }
   }
 
-  throw fail(ctx, `Opération inconnue : ${operation}`, i)
+  throw fail(ctx, `Unknown operation: ${operation}`, i)
 }

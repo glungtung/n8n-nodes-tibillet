@@ -6,7 +6,7 @@ import type {
   IWebhookFunctions,
   IWebhookResponseData,
 } from 'n8n-workflow'
-import { NodeOperationError } from 'n8n-workflow'
+import { NodeConnectionTypes, NodeOperationError } from 'n8n-workflow'
 import { API, apiRequest, describeError, results } from '../TiBillet/transport'
 
 const PATH = '/api/v2/webhooks/'
@@ -29,7 +29,7 @@ async function call(ctx: IHookFunctions, method: 'GET' | 'POST' | 'DELETE', path
     throw new NodeOperationError(
       ctx.getNode(),
       statusCode === 404
-        ? "Cette instance TiBillet ne sait pas encore créer un webhook par l'API (erreur 404). Retire la credential de ce déclencheur, puis copie son URL de production dans l'admin TiBillet (Webhooks)."
+        ? 'This TiBillet instance cannot create webhooks through the API yet (error 404). Remove the credential from this trigger, then copy its production URL into the TiBillet admin (Webhooks).'
         : message,
     )
   }
@@ -49,14 +49,15 @@ export class TiBilletTrigger implements INodeType {
   description: INodeTypeDescription = {
     displayName: 'TiBillet Trigger',
     name: 'tiBilletTrigger',
-    icon: 'file:tibillet.svg',
+    icon: { light: 'file:tibillet.svg', dark: 'file:tibillet.svg' },
     group: ['trigger'],
     version: 1,
-    description: 'Démarre le workflow à chaque webhook TiBillet (réservation ou adhésion confirmée)',
+    subtitle: '={{$parameter["events"]}}',
+    description: 'Starts the workflow on each TiBillet webhook (confirmed reservation or membership)',
     eventTriggerDescription: '',
     defaults: { name: 'TiBillet Trigger' },
     inputs: [],
-    outputs: ['main'],
+    outputs: [NodeConnectionTypes.Main],
     credentials: [{ name: API, required: false }],
     webhooks: [
       {
@@ -68,21 +69,21 @@ export class TiBilletTrigger implements INodeType {
     ],
     properties: [
       {
-        displayName: 'Événements',
+        displayName: 'Events',
         name: 'events',
         type: 'options',
         options: [
-          { name: 'Réservations et adhésions', value: 'all' },
-          { name: 'Réservations', value: 'reservation' },
-          { name: 'Adhésions', value: 'membership' },
+          { name: 'Reservations and Memberships', value: 'all' },
+          { name: 'Reservations', value: 'reservation' },
+          { name: 'Memberships', value: 'membership' },
         ],
         default: 'all',
         description:
-          "Les webhooks d'un autre type sont acquittés sans lancer le workflow (champ object du webhook)",
+          'Webhooks of the other type are acknowledged without starting the workflow (object field of the webhook)',
       },
       {
         displayName:
-          "Avec une credential (clé qui a le droit « Webhooks »), les webhooks sont créés à l'activation du workflow et supprimés à son arrêt. Sans credential, copie l'URL de PRODUCTION de ce déclencheur dans l'admin TiBillet (Webhooks), une fois par type. « Réservation confirmée » envoie object, uuid, state, datetime : filtre le statut avec un IF, puis enrichis avec TiBillet (Réservation : Lire). « Adhésion confirmée » envoie toute la fiche, dont custom_form (réponses au formulaire complémentaire, par libellé de question). Elle repart à chaque modification de l'adhésion : enregistrer par uuid (mise à jour, pas ajout). TiBillet attend 2 s au plus et désactive le webhook au premier échec. Le webhook n'est pas signé : l'URL sert de secret, ne pas la diffuser.",
+          'With a credential (the key needs the "Webhooks" right), the webhooks are created when the workflow is activated and deleted when it is stopped. Without a credential, copy the PRODUCTION URL of this trigger into the TiBillet admin (Webhooks), once per type. "Confirmed booking" sends object, uuid, state, datetime: filter on state with an If node, then get the details with the TiBillet node (Reservation, Get). "Confirmed subscription" sends the whole membership, including custom_form (answers to the custom form, by question label). It is sent again each time the membership changes: save it by uuid (update, do not append). TiBillet waits 2 seconds at most and turns the webhook off at the first failure. The webhook is not signed: the URL acts as a secret, do not share it.',
         name: 'notice',
         type: 'notice',
         default: '',

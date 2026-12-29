@@ -1,12 +1,13 @@
 {
   "name": "n8n-nodes-tibillet",
   "version": "0.10.0",
-  "description": "Node n8n pour l'API TiBillet (événements, tarifs, réservations, adhésions, scan, bénévolat, portefeuilles Fedow).",
+  "description": "n8n node for the TiBillet API (events, rates, reservations, memberships, scan, volunteering, Fedow wallets).",
   "keywords": ["n8n-community-node-package", "n8n", "tibillet", "billetterie"],
   "license": "MIT",
   "homepage": "https://gitlab.com/glungtung/n8n-nodes-tibillet",
   "author": {
-    "name": "Guillaume Lung Tung"
+    "name": "Guillaume Lung Tung",
+    "email": "guillaume@glt.re"
   },
   "repository": {
     "type": "git",

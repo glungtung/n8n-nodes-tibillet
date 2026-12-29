@@ -14,25 +14,25 @@ export function jsonObject(ctx: IExecuteFunctions, value: unknown, label: string
     try {
       parsed = JSON.parse(value)
     } catch {
-      throw fail(ctx, `${label} : JSON invalide.`, i)
+      throw fail(ctx, `${label}: invalid JSON.`, i)
     }
   }
   if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
-    throw fail(ctx, `${label} : un objet JSON est attendu, par exemple {"taille": "M"}.`, i)
+    throw fail(ctx, `${label}: a JSON object is expected, for example {"size": "M"}.`, i)
   }
   return Object.fromEntries(Object.entries(parsed as IDataObject).filter(([, entry]) => entry !== null && entry !== undefined))
 }
 
 export const customFormDescription =
-  "Réponses au formulaire complémentaire du produit. Clé = libellé de la question en minuscules, sans accents ni ponctuation, espaces remplacés par des tirets (« Taille de t-shirt » donne taille-de-t-shirt). Valeur = texte, ou true / false pour un oui/non. Une question à choix multiples n'accepte qu'une seule réponse par l'API. Une clé inconnue est ignorée par TiBillet, sans erreur."
+  'Answers to the custom form of the product. The key is the question label in lowercase, without accents or punctuation, with hyphens instead of spaces ("T-shirt size" becomes t-shirt-size). The value is a text, or true / false for a yes/no question. A multiple choice question accepts only one answer through the API. TiBillet ignores an unknown key without raising an error.'
 
 export const reservationProperties: INodeProperties[] = [
   operations(
     R,
     [
-      { name: 'Créer', value: 'create', action: 'Créer une réservation' },
-      { name: 'Lire', value: 'get', action: 'Lire une réservation' },
-      { name: 'Lister', value: 'list', action: 'Lister les réservations' },
+      { name: 'Create', value: 'create', action: 'Create a reservation' },
+      { name: 'Get', value: 'get', action: 'Get a reservation' },
+      { name: 'Get Many', value: 'list', action: 'Get many reservations' },
     ],
     'get',
   ),
@@ -43,76 +43,75 @@ export const reservationProperties: INodeProperties[] = [
     type: 'string',
     default: '',
     required: true,
-    placeholder: 'nom@exemple.fr',
-    description: 'Email de la personne qui réserve',
+    placeholder: 'name@email.com',
+    description: 'Email of the person who books',
   }),
   field(R, ['create'], {
-    displayName: 'Tarif (UUID)',
+    displayName: 'Rate (UUID)',
     name: 'priceUuid',
     type: 'string',
     default: '',
     required: true,
     description:
-      "UUID du tarif (price) à réserver, côté TiBillet. Tarif payant : renseigner « Déjà payé », sinon la réservation reste en attente et TiBillet ne renvoie pas de lien de paiement.",
+      'UUID of the TiBillet rate (price) to book. For a paid rate, set "Already Paid", otherwise the reservation stays pending and TiBillet returns no payment link.',
   }),
   field(R, ['create'], {
-    displayName: 'Événement (UUID)',
+    displayName: 'Event (UUID)',
     name: 'eventUuid',
     type: 'string',
     default: '',
-    description: "UUID de l'événement (ou de l'action) réservé. Vide : déduit du tarif s'il n'est proposé que sur un événement à venir.",
+    description: 'UUID of the event (or action) to book. If empty, TiBillet finds it from the rate, as long as only one upcoming event offers that rate.',
   }),
   field(R, ['create'], {
-    displayName: 'Quantité',
+    displayName: 'Quantity',
     name: 'quantity',
     type: 'number',
     default: 1,
     typeOptions: { minValue: 1, maxValue: 50 },
   }),
   field(R, ['create'], {
-    displayName: 'Champs additionnels',
+    displayName: 'Additional Fields',
     name: 'additionalFields',
     type: 'collection',
-    placeholder: 'Ajouter un champ',
+    placeholder: 'Add Field',
     default: {},
     options: [
       {
-        displayName: 'Formulaire complémentaire (JSON)',
+        displayName: 'Custom Form (JSON)',
         name: 'customForm',
         type: 'json',
         default: '{}',
         description: customFormDescription,
       },
       {
-        displayName: 'Déjà payé (sur place)',
+        displayName: 'Already Paid (On Site)',
         name: 'paymentMethod',
         type: 'options',
         options: [
-          { name: 'Espèces', value: 'cash' },
-          { name: 'Carte bancaire', value: 'card' },
+          { name: 'Cash', value: 'cash' },
+          { name: 'Bank Card', value: 'card' },
         ],
         default: 'cash',
-        description: 'Billet payant réglé hors TiBillet : la réservation est validée tout de suite',
+        description: 'Paid ticket settled outside TiBillet: the reservation is validated right away',
       },
     ],
   }),
   field(R, ['list'], {
-    displayName: 'Événement (UUID)',
+    displayName: 'Event (UUID)',
     name: 'eventUuid',
     type: 'string',
     default: '',
-    description: "Ne garder que les réservations de cet événement. Vide : toutes les réservations du lieu (les plus récentes d'abord).",
+    description: 'Keep only the reservations of this event. If empty, returns all the reservations of the venue (most recent first).',
   }),
 ]
 
 export async function reservation(ctx: IExecuteFunctions, operation: string, i: number) {
   if (operation === 'create') {
     const add = ctx.getNodeParameter('additionalFields', i, {}) as IDataObject
-    const properties: IDataObject[] = [
-      // Gratuit : confirmé tout de suite. Payant : sans effet, la réservation attend son paiement.
-      { '@type': 'PropertyValue', name: 'confirmed', value: true },
-    ]
-    const customForm = jsonObject(ctx, add.customForm, 'Formulaire complémentaire', i)
+    const properties: IDataObject[] = []
+    // Gratuit : confirmé tout de suite. Payant : sans effet, la réservation attend son paiement.
+    properties.push({ '@type': 'PropertyValue', name: 'confirmed', value: true })
+    const customForm = jsonObject(ctx, add.customForm, 'Custom form', i)
     if (Object.keys(customForm).length > 0) {
       properties.push({ '@type': 'PropertyValue', name: 'customForm', value: customForm })
     }
@@ -138,7 +137,7 @@ export async function reservation(ctx: IExecuteFunctions, operation: string, i: 
   }
 
   if (operation === 'get') {
-    const uuid = cleanId(ctx, ctx.getNodeParameter('uuid', i), 'UUID de la réservation', i)
+    const uuid = cleanId(ctx, ctx.getNodeParameter('uuid', i), 'reservation UUID', i)
     return apiRequest(ctx, API, 'GET', `/api/v2/reservations/${uuid}/`)
   }
 
@@ -148,5 +147,5 @@ export async function reservation(ctx: IExecuteFunctions, operation: string, i: 
     return results(await apiRequest(ctx, API, 'GET', '/api/v2/reservations/', { qs }))
   }
 
-  throw fail(ctx, `Opération inconnue : ${operation}`, i)
+  throw fail(ctx, `Unknown operation: ${operation}`, i)
 }

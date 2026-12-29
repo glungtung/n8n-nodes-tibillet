@@ -12,11 +12,11 @@ const PLANNING = 'volunteerPlanning'
 const NEED = 'volunteerNeed'
 const SIGNUP = 'volunteerSignup'
 
-const RESOURCES: Record<string, { path: string; one: string; many: string; of: string }> = {
-  [TASK]: { path: '/api/v2/volunteer-tasks/', one: 'une tâche', many: 'les tâches', of: 'de la tâche' },
-  [PLANNING]: { path: '/api/v2/volunteer-plannings/', one: 'un planning', many: 'les plannings', of: 'du planning' },
-  [NEED]: { path: '/api/v2/volunteer-needs/', one: 'un créneau', many: 'les créneaux', of: 'du créneau' },
-  [SIGNUP]: { path: '/api/v2/volunteer-signups/', one: 'une inscription', many: 'les inscriptions', of: "de l'inscription" },
+const RESOURCES: Record<string, { path: string; noun: string }> = {
+  [TASK]: { path: '/api/v2/volunteer-tasks/', noun: 'volunteer task' },
+  [PLANNING]: { path: '/api/v2/volunteer-plannings/', noun: 'volunteer schedule' },
+  [NEED]: { path: '/api/v2/volunteer-needs/', noun: 'volunteer slot' },
+  [SIGNUP]: { path: '/api/v2/volunteer-signups/', noun: 'volunteer registration' },
 }
 
 function property(name: string, value: unknown): IDataObject {
@@ -25,14 +25,14 @@ function property(name: string, value: unknown): IDataObject {
 
 /** Opérations d'une ressource bénévolat (les inscriptions ne se modifient pas). */
 function crud(resource: string, withUpdate: boolean): INodeProperties {
-  const { one, many } = RESOURCES[resource]
+  const { noun } = RESOURCES[resource]
   const options = [
-    { name: 'Lister', value: 'list', action: `Lister ${many}` },
-    { name: 'Lire', value: 'get', action: `Lire ${one}` },
-    { name: 'Créer', value: 'create', action: `Créer ${one}` },
+    { name: 'Create', value: 'create', action: `Create a ${noun}` },
+    { name: 'Delete', value: 'delete', action: `Delete a ${noun}` },
+    { name: 'Get', value: 'get', action: `Get a ${noun}` },
+    { name: 'Get Many', value: 'list', action: `Get many ${noun}s` },
   ]
-  if (withUpdate) options.push({ name: 'Modifier', value: 'update', action: `Modifier ${one}` })
-  options.push({ name: 'Supprimer', value: 'delete', action: `Supprimer ${one}` })
+  if (withUpdate) options.push({ name: 'Update', value: 'update', action: `Update a ${noun}` })
   return operations(resource, options, 'list')
 }
 
@@ -50,19 +50,19 @@ function uuidField(resource: string, ops: string[], description?: string): INode
 const planningOptions: INodeProperties[] = [
   { displayName: 'Description', name: 'description', type: 'string', default: '' },
   {
-    displayName: 'Publié',
+    displayName: 'Published',
     name: 'published',
     type: 'boolean',
     default: true,
-    description: 'Whether volunteers can see the planning and sign up',
+    description: 'Whether volunteers can see the schedule and sign up',
   },
   {
-    displayName: 'Délai de désinscription (heures)',
+    displayName: 'Cancellation Deadline (Hours)',
     name: 'delaiDesinscriptionHeures',
     type: 'number',
     typeOptions: { minValue: 0 },
     default: 24,
-    description: 'Un bénévole ne peut plus se désinscrire moins de N heures avant le créneau',
+    description: 'A volunteer can no longer cancel less than N hours before the slot',
   },
 ]
 
@@ -70,14 +70,14 @@ const planningOptions: INodeProperties[] = [
 function needDates(ctx: IExecuteFunctions, source: IDataObject, i: number): IDataObject {
   if (source.fullDay) return { startDate: dayOnly(ctx, source.startDate) }
   const endDate = isoText(source.endDate)
-  if (!endDate) throw fail(ctx, 'Fin obligatoire pour un créneau horaire (ou cocher « Journée entière »).', i)
+  if (!endDate) throw fail(ctx, 'End is required for a slot with times (or turn on "Full Day").', i)
   return { startDate: isoText(source.startDate), endDate }
 }
 
 export const volunteeringProperties: INodeProperties[] = [
   {
     displayName:
-      "API bénévolat : la clé API doit avoir le droit « Bénévolat ». Heures sans fuseau = heure locale du lieu. Créer une inscription envoie un email de confirmation au bénévole.",
+      'The API key must have the "Volunteering" right. Times without a time zone are read in the local time of the venue. Creating a registration sends a confirmation email to the volunteer.',
     name: 'volunteeringNotice',
     type: 'notice',
     default: '',
@@ -86,57 +86,57 @@ export const volunteeringProperties: INodeProperties[] = [
 
   // ----- Tâches -----
   crud(TASK, true),
-  uuidField(TASK, ['get', 'update', 'delete'], "Supprimer échoue (409) si la tâche sert encore à un créneau."),
+  uuidField(TASK, ['get', 'update', 'delete'], '"Delete" fails (409) if a slot still uses the task'),
   field(TASK, ['create'], {
-    displayName: 'Nom',
+    displayName: 'Name',
     name: 'name',
     type: 'string',
     default: '',
     required: true,
-    description: 'Une seule ligne (il sert de sujet aux emails)',
+    description: 'A single line (it is used as the subject of the emails)',
   }),
   field(TASK, ['create'], { displayName: 'Description', name: 'description', type: 'string', default: '' }),
   field(TASK, ['update'], {
-    displayName: 'Champs à modifier',
+    displayName: 'Update Fields',
     name: 'updateFields',
     type: 'collection',
-    placeholder: 'Ajouter un champ',
+    placeholder: 'Add Field',
     default: {},
     options: [
-      { displayName: 'Nom', name: 'name', type: 'string', default: '' },
+      { displayName: 'Name', name: 'name', type: 'string', default: '' },
       { displayName: 'Description', name: 'description', type: 'string', default: '' },
     ],
   }),
 
   // ----- Plannings -----
   crud(PLANNING, true),
-  uuidField(PLANNING, ['get', 'update', 'delete'], 'UUID ou slug du planning. Supprimer retire aussi ses créneaux et inscriptions.'),
-  field(PLANNING, ['create'], { displayName: 'Nom', name: 'name', type: 'string', default: '', required: true }),
+  uuidField(PLANNING, ['get', 'update', 'delete'], 'UUID or slug of the schedule. "Delete" also removes its slots and registrations.'),
+  field(PLANNING, ['create'], { displayName: 'Name', name: 'name', type: 'string', default: '', required: true }),
   field(PLANNING, ['create'], {
     displayName: 'Slug',
     name: 'slug',
     type: 'string',
     default: '',
     required: true,
-    placeholder: 'bar-du-festival',
-    description: "Fin de l'adresse publique du planning (minuscules, chiffres, tirets)",
+    placeholder: 'festival-bar',
+    description: 'End of the public address of the schedule (lowercase letters, digits, hyphens)',
   }),
   field(PLANNING, ['create'], {
-    displayName: 'Champs additionnels',
+    displayName: 'Additional Fields',
     name: 'additionalFields',
     type: 'collection',
-    placeholder: 'Ajouter un champ',
+    placeholder: 'Add Field',
     default: {},
     options: planningOptions,
   }),
   field(PLANNING, ['update'], {
-    displayName: 'Champs à modifier',
+    displayName: 'Update Fields',
     name: 'updateFields',
     type: 'collection',
-    placeholder: 'Ajouter un champ',
+    placeholder: 'Add Field',
     default: {},
     options: [
-      { displayName: 'Nom', name: 'name', type: 'string', default: '' },
+      { displayName: 'Name', name: 'name', type: 'string', default: '' },
       { displayName: 'Slug', name: 'slug', type: 'string', default: '' },
       ...planningOptions,
     ],
@@ -146,61 +146,61 @@ export const volunteeringProperties: INodeProperties[] = [
   crud(NEED, true),
   uuidField(NEED, ['get', 'update', 'delete']),
   field(NEED, ['list'], {
-    displayName: 'Filtres',
+    displayName: 'Filters',
     name: 'filters',
     type: 'collection',
-    placeholder: 'Ajouter un filtre',
+    placeholder: 'Add Filter',
     default: {},
     options: [
-      { displayName: 'Planning (UUID)', name: 'planning', type: 'string', default: '' },
-      { displayName: 'Tâche (UUID)', name: 'task', type: 'string', default: '' },
-      { displayName: 'À partir du', name: 'dateFrom', type: 'dateTime', default: '' },
-      { displayName: "Jusqu'au", name: 'dateTo', type: 'dateTime', default: '' },
+      { displayName: 'Schedule (UUID)', name: 'planning', type: 'string', default: '' },
+      { displayName: 'Task (UUID)', name: 'task', type: 'string', default: '' },
+      { displayName: 'From', name: 'dateFrom', type: 'dateTime', default: '' },
+      { displayName: 'To', name: 'dateTo', type: 'dateTime', default: '' },
     ],
   }),
-  field(NEED, ['create'], { displayName: 'Planning (UUID)', name: 'planningUuid', type: 'string', default: '', required: true }),
-  field(NEED, ['create'], { displayName: 'Tâche (UUID)', name: 'taskUuid', type: 'string', default: '', required: true }),
+  field(NEED, ['create'], { displayName: 'Schedule (UUID)', name: 'planningUuid', type: 'string', default: '', required: true }),
+  field(NEED, ['create'], { displayName: 'Task (UUID)', name: 'taskUuid', type: 'string', default: '', required: true }),
   field(NEED, ['create'], {
-    displayName: 'Journée entière',
+    displayName: 'Full Day',
     name: 'fullDay',
     type: 'boolean',
     default: false,
-    description: 'Whether the slot covers the whole day (seule la date du début compte)',
+    description: 'Whether the slot covers the whole day (only the date of "Start" counts)',
   }),
-  field(NEED, ['create'], { displayName: 'Début', name: 'startDate', type: 'dateTime', default: '', required: true }),
+  field(NEED, ['create'], { displayName: 'Start', name: 'startDate', type: 'dateTime', default: '', required: true }),
   field(NEED, ['create'], {
-    displayName: 'Fin',
+    displayName: 'End',
     name: 'endDate',
     type: 'dateTime',
     default: '',
-    description: 'Le jour même ou le lendemain (moins de 24 h). Inutile pour une journée entière.',
+    description: 'The same day or the next one (less than 24 hours). Not needed for a full day.',
   }),
   field(NEED, ['create'], {
-    displayName: 'Nombre de bénévoles souhaités',
+    displayName: 'Volunteers Needed',
     name: 'nombreSouhaite',
     type: 'number',
     typeOptions: { minValue: 1 },
     default: 1,
   }),
   field(NEED, ['update'], {
-    displayName: 'Champs à modifier',
+    displayName: 'Update Fields',
     name: 'updateFields',
     type: 'collection',
-    placeholder: 'Ajouter un champ',
+    placeholder: 'Add Field',
     default: {},
     options: [
-      { displayName: 'Tâche (UUID)', name: 'taskUuid', type: 'string', default: '' },
+      { displayName: 'End', name: 'endDate', type: 'dateTime', default: '' },
       {
-        displayName: 'Journée entière',
+        displayName: 'Full Day',
         name: 'fullDay',
         type: 'boolean',
         default: false,
-        description: 'Whether the slot covers the whole day (avec Début)',
+        description: 'Whether the slot covers the whole day (needs "Start")',
       },
-      { displayName: 'Début', name: 'startDate', type: 'dateTime', default: '', description: 'Avec Fin, sauf journée entière' },
-      { displayName: 'Fin', name: 'endDate', type: 'dateTime', default: '' },
+      { displayName: 'Start', name: 'startDate', type: 'dateTime', default: '', description: 'Needs "End", except for a full day' },
+      { displayName: 'Task (UUID)', name: 'taskUuid', type: 'string', default: '' },
       {
-        displayName: 'Nombre de bénévoles souhaités',
+        displayName: 'Volunteers Needed',
         name: 'nombreSouhaite',
         type: 'number',
         typeOptions: { minValue: 1 },
@@ -213,23 +213,23 @@ export const volunteeringProperties: INodeProperties[] = [
   crud(SIGNUP, false),
   uuidField(SIGNUP, ['get', 'delete']),
   field(SIGNUP, ['list'], {
-    displayName: 'Filtres',
+    displayName: 'Filters',
     name: 'filters',
     type: 'collection',
-    placeholder: 'Ajouter un filtre',
+    placeholder: 'Add Filter',
     default: {},
     options: [
-      { displayName: 'Créneau (UUID)', name: 'need', type: 'string', default: '' },
-      { displayName: 'Planning (UUID)', name: 'planning', type: 'string', default: '' },
+      { displayName: 'Slot (UUID)', name: 'need', type: 'string', default: '' },
+      { displayName: 'Schedule (UUID)', name: 'planning', type: 'string', default: '' },
     ],
   }),
   field(SIGNUP, ['create'], {
-    displayName: 'Créneau (UUID)',
+    displayName: 'Slot (UUID)',
     name: 'needUuid',
     type: 'string',
     default: '',
     required: true,
-    description: 'UUID du créneau à rejoindre. Le planning doit être publié et le créneau à venir. Déjà inscrit : renvoie l\'inscription existante.',
+    description: 'UUID of the slot to join. The schedule must be published and the slot upcoming. If the person is already registered, returns the existing registration.',
   }),
   field(SIGNUP, ['create'], {
     displayName: 'Email',
@@ -237,10 +237,10 @@ export const volunteeringProperties: INodeProperties[] = [
     type: 'string',
     default: '',
     required: true,
-    placeholder: 'nom@exemple.fr',
+    placeholder: 'name@email.com',
   }),
-  field(SIGNUP, ['create'], { displayName: 'Prénom', name: 'givenName', type: 'string', default: '', description: 'Obligatoire si le compte TiBillet de la personne n\'a pas encore de prénom et de nom (nouvelle personne)' }),
-  field(SIGNUP, ['create'], { displayName: 'Nom', name: 'familyName', type: 'string', default: '', description: 'Obligatoire si le compte TiBillet de la personne n\'a pas encore de prénom et de nom (nouvelle personne)' }),
+  field(SIGNUP, ['create'], { displayName: 'First Name', name: 'givenName', type: 'string', default: '', description: 'Required if the TiBillet account of the person has no first and last name yet (new person)' }),
+  field(SIGNUP, ['create'], { displayName: 'Last Name', name: 'familyName', type: 'string', default: '', description: 'Required if the TiBillet account of the person has no first and last name yet (new person)' }),
 ]
 
 function planningBody(fields: IDataObject): IDataObject {
@@ -308,7 +308,7 @@ function updateBody(ctx: IExecuteFunctions, resource: string, i: number): IDataO
   if (fields.taskUuid) body.about = { identifier: fields.taskUuid }
   if (fields.startDate) Object.assign(body, needDates(ctx, fields, i))
   // Sans début, TiBillet ignorerait la fin ou la journée entière sans le dire.
-  else if (fields.endDate || fields.fullDay) throw fail(ctx, "Début obligatoire pour changer l'horaire d'un créneau.", i)
+  else if (fields.endDate || fields.fullDay) throw fail(ctx, 'Start is required to change the times of a slot.', i)
   if (fields.nombreSouhaite !== undefined) body.additionalProperty = [property('nombreSouhaite', fields.nombreSouhaite)]
   return body
 }
@@ -327,7 +327,7 @@ function listQuery(ctx: IExecuteFunctions, resource: string, i: number): IDataOb
 
 export async function volunteering(ctx: IExecuteFunctions, resource: string, operation: string, i: number) {
   const config = RESOURCES[resource]
-  if (!config) throw fail(ctx, `Ressource inconnue : ${resource}`, i)
+  if (!config) throw fail(ctx, `Unknown resource: ${resource}`, i)
 
   if (operation === 'list') {
     return results(await apiRequest(ctx, API, 'GET', config.path, { qs: listQuery(ctx, resource, i) }))
@@ -336,14 +336,14 @@ export async function volunteering(ctx: IExecuteFunctions, resource: string, ope
     return apiRequest(ctx, API, 'POST', config.path, { body: createBody(ctx, resource, i) })
   }
 
-  const uuid = cleanId(ctx, ctx.getNodeParameter('uuid', i), `UUID ${config.of}`, i)
+  const uuid = cleanId(ctx, ctx.getNodeParameter('uuid', i), `${config.noun} UUID`, i)
   const path = `${config.path}${uuid}/`
   if (operation === 'get') return apiRequest(ctx, API, 'GET', path)
   if (operation === 'delete') return deleted(await apiRequest(ctx, API, 'DELETE', path), uuid)
   if (operation === 'update' && resource !== SIGNUP) {
     const body = updateBody(ctx, resource, i)
-    if (Object.keys(body).length === 0) throw fail(ctx, 'Aucun champ à modifier.', i)
+    if (Object.keys(body).length === 0) throw fail(ctx, 'No field to update.', i)
     return apiRequest(ctx, API, 'PATCH', path, { body })
   }
-  throw fail(ctx, `Opération inconnue : ${operation}`, i)
+  throw fail(ctx, `Unknown operation: ${operation}`, i)
 }

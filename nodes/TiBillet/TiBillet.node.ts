@@ -5,7 +5,7 @@ import type {
   INodeType,
   INodeTypeDescription,
 } from 'n8n-workflow'
-import { NodeOperationError } from 'n8n-workflow'
+import { NodeConnectionTypes, NodeOperationError } from 'n8n-workflow'
 import { describeError, fail, type Result } from './transport'
 import { event, eventProperties } from './resources/event'
 import { membership, membershipProperties } from './resources/membership'
@@ -27,25 +27,46 @@ async function run(ctx: IExecuteFunctions, resource: string, operation: string, 
   if (resource === 'wallet') return wallet(ctx, operation, i)
   if (resource === 'ticket') return ticket(ctx, operation, i)
   if (VOLUNTEERING.includes(resource)) return volunteering(ctx, resource, operation, i)
-  throw fail(ctx, `Ressource inconnue : ${resource}`, i)
+  throw fail(ctx, `Unknown resource: ${resource}`, i)
 }
 
 export class TiBillet implements INodeType {
   description: INodeTypeDescription = {
     displayName: 'TiBillet',
     name: 'tiBillet',
-    icon: 'file:tibillet.svg',
+    icon: { light: 'file:tibillet.svg', dark: 'file:tibillet.svg' },
     group: ['transform'],
     version: 1,
-    subtitle: '={{$parameter["operation"] + " : " + $parameter["resource"]}}',
+    subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
     description:
-      "Interagir avec l'API TiBillet (événements, tarifs, réservations, adhésions, scan, bénévolat, portefeuilles)",
+      'Interact with the TiBillet API (events, rates, reservations, memberships, scan, volunteering, wallets)',
     defaults: { name: 'TiBillet' },
-    inputs: ['main'],
-    outputs: ['main'],
+    inputs: [NodeConnectionTypes.Main],
+    outputs: [NodeConnectionTypes.Main],
+    usableAsTool: true,
     credentials: [
-      // Clé API du lieu pour tout, sauf le scan qui demande une clé d'appareil.
-      { name: 'tiBilletApi', required: true, displayOptions: { hide: { resource: ['scan'] } } },
+      // Clé API du lieu pour tout, sauf le scan qui demande une clé d'appareil. La liste est
+      // écrite en entier car la règle de n8n (une seule credential à la fois) ne lit pas `hide`.
+      {
+        name: 'tiBilletApi',
+        required: true,
+        displayOptions: {
+          show: {
+            resource: [
+              'event',
+              'membership',
+              'product',
+              'reservation',
+              'ticket',
+              'volunteerNeed',
+              'volunteerPlanning',
+              'volunteerSignup',
+              'volunteerTask',
+              'wallet',
+            ],
+          },
+        },
+      },
       { name: 'tiBilletScanApi', required: true, displayOptions: { show: { resource: ['scan'] } } },
     ],
     properties: [
@@ -55,17 +76,17 @@ export class TiBillet implements INodeType {
         type: 'options',
         noDataExpression: true,
         options: [
-          { name: 'Événement', value: 'event' },
-          { name: 'Produit (tarif)', value: 'product' },
-          { name: 'Réservation', value: 'reservation' },
-          { name: 'Adhésion', value: 'membership' },
-          { name: "Scan (contrôle d'accès)", value: 'scan' },
-          { name: 'Bénévolat : tâche', value: 'volunteerTask' },
-          { name: 'Bénévolat : planning', value: 'volunteerPlanning' },
-          { name: 'Bénévolat : créneau', value: 'volunteerNeed' },
-          { name: 'Bénévolat : inscription', value: 'volunteerSignup' },
-          { name: 'Portefeuille', value: 'wallet' },
-          { name: 'Billet (ancienne API)', value: 'ticket' },
+          { name: 'Event', value: 'event' },
+          { name: 'Membership', value: 'membership' },
+          { name: 'Product (Rate)', value: 'product' },
+          { name: 'Reservation', value: 'reservation' },
+          { name: 'Scan (Access Control)', value: 'scan' },
+          { name: 'Ticket (Legacy API)', value: 'ticket' },
+          { name: 'Volunteer Registration', value: 'volunteerSignup' },
+          { name: 'Volunteer Schedule', value: 'volunteerPlanning' },
+          { name: 'Volunteer Slot', value: 'volunteerNeed' },
+          { name: 'Volunteer Task', value: 'volunteerTask' },
+          { name: 'Wallet', value: 'wallet' },
         ],
         default: 'event',
       },

@@ -35,7 +35,7 @@ export async function apiRequest(
   if (!/^https:\/\/[^/\s]+/i.test(baseURL)) {
     throw new NodeOperationError(
       ctx.getNode(),
-      "URL de l'instance invalide dans la credential TiBillet : elle doit commencer par https://",
+      'Invalid instance URL in the TiBillet credential: it must start with https://',
     )
   }
   const request: IHttpRequestOptions = { method, baseURL, url: path, json: true }
@@ -68,7 +68,7 @@ export function fail(
 export function cleanId(ctx: IExecuteFunctions, value: unknown, label: string, itemIndex: number): string {
   const id = String(value ?? '').trim()
   if (!/^[A-Za-z0-9_-]{1,200}$/.test(id)) {
-    throw fail(ctx, `${label} invalide : « ${id} ». Attendu : un UUID ou un slug.`, itemIndex)
+    throw fail(ctx, `Invalid ${label}: "${id}". Expected a UUID or a slug.`, itemIndex)
   }
   return id
 }
@@ -140,7 +140,7 @@ function apiMessage(data: any): string {
       : typeof value === 'string'
         ? value
         : JSON.stringify(value)
-    parts.push(key === 'non_field_errors' ? text : `${key} : ${text}`)
+    parts.push(key === 'non_field_errors' ? text : `${key}: ${text}`)
   }
   return parts.join(' | ')
 }
@@ -160,9 +160,9 @@ export function describeError(error: any): { message: string; statusCode?: numbe
     error?.context?.data ?? error?.cause?.response?.data ?? error?.response?.data ?? error?.response?.body
   let message = apiMessage(data)
   // Pas de détail exploitable (ex : 500 avec une page HTML) : on se fie au code HTTP.
-  if (!message) message = statusCode ? `TiBillet a renvoyé une erreur ${statusCode}.` : String(error?.message ?? error)
+  if (!message) message = statusCode ? `TiBillet returned error ${statusCode}.` : String(error?.message ?? error)
   // TiBillet répond le même 403 pour une clé inconnue et pour un droit manquant.
-  if (statusCode === 403) message += " (clé refusée : vérifier la clé et ses droits dans l'admin TiBillet)"
+  if (statusCode === 403) message += ' (key refused: check the key and its rights in the TiBillet admin)'
   return { message, statusCode }
 }
 

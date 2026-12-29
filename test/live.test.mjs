@@ -268,7 +268,7 @@ live('événement : tarif payant de 5 € (billet)', async () => {
 live('événement : prix invalide refusé avant tout appel', async () => {
   const before = journal.length
   const { error } = await nodeError({ resource: 'event', operation: 'create', name: `${PREFIX} prix`, startDate: at(47, 9), ticketPrice: '5 €', additionalFields: {} })
-  assert.match(error, /Prix invalide/)
+  assert.match(error, /Invalid price/)
   assert.equal(journal.length, before)
 })
 
@@ -278,7 +278,7 @@ live('événement : tarif refusé par TiBillet, l\'événement est retiré', asy
     resource: 'event', operation: 'create', name, startDate: at(47, 9),
     linkProductId: '00000000-0000-0000-0000-000000000000', additionalFields: {},
   })
-  assert.match(error, /Le tarif n'a pas pu être créé .*L'événement a été supprimé/)
+  assert.match(error, /The rate could not be created .*The event was deleted/)
   const left = await node({ resource: 'event', operation: 'list', filters: { search: name } })
   assert.equal(left.length, 0)
   notes.push(`tarif refusé : ${error}`)
@@ -422,7 +422,7 @@ live('réservation : lister par événement et en entier', async () => {
 live('réservation : jauge dépassée, message lisible', async () => {
   const event = await createEvent('jauge', at(51, 10), { maximumAttendeeCapacity: 1 }, { ticketPrice: '0' })
   const { error } = await nodeError({ resource: 'reservation', operation: 'create', email: email(6), priceUuid: event.tarif_uuid, eventUuid: event.identifier, quantity: 2, additionalFields: {} })
-  assert.doesNotMatch(error, /^TiBillet a renvoyé une erreur/)
+  assert.doesNotMatch(error, /^TiBillet returned error/)
   notes.push(`jauge dépassée : ${error}`)
 })
 
@@ -524,7 +524,7 @@ scan('scan : valider un billet seul', async () => {
 
 scan('scan : réservation absente de l\'événement, erreur claire', async () => {
   const { error } = await nodeError({ resource: 'scan', operation: 'validateReservation', eventUuid: state.paidEvent.identifier, reservationUuid: state.resa1.identifier })
-  assert.match(error, /Aucun billet de la réservation/)
+  assert.match(error, /No ticket of reservation/)
   const invalid = await nodeError({ resource: 'scan', operation: 'stats', eventUuid: 'pas-un-uuid' })
   assert.match(invalid.error, /invalid_uuid/)
 })
@@ -536,7 +536,7 @@ scan('billet (ancienne API) : lire', async () => {
     notes.push('billet v1 : lecture autorisée pour cette clé')
   } catch (error) {
     // Réservé aux clés d'un admin du lieu : un refus est attendu sinon.
-    assert.match(error.message, /clé refusée|403|Informations/)
+    assert.match(error.message, /key refused|403|Informations/)
     notes.push(`billet v1 : ${error.message}`)
   }
 })
@@ -630,7 +630,7 @@ live('bénévolat : suppressions (tâche encore utilisée refusée)', async () =
 live('portefeuille : sans clé d\'idempotence, refusé avant tout appel', async () => {
   const before = journal.length
   const { error } = await nodeError({ resource: 'wallet', operation: 'refill', email: email(1), asset: '00000000-0000-0000-0000-000000000000', amount: 1, idempotencyKey: '' })
-  assert.match(error, /Idempotency Key obligatoire/)
+  assert.match(error, /Idempotency Key is required/)
   assert.equal(journal.length, before)
 })
 
@@ -654,7 +654,7 @@ credit('portefeuille : crédit, rejeu sans double crédit, clé réutilisée ref
 live('sécurité : identifiant suspect refusé sans appel', async () => {
   const before = journal.length
   const { error } = await nodeError({ resource: 'event', operation: 'delete', uuid: '../pages/accueil' })
-  assert.match(error, /invalide/)
+  assert.match(error, /^Invalid /)
   assert.equal(journal.length, before)
 })
 
@@ -664,7 +664,7 @@ live('sécurité : clé refusée, message clair (API et scan)', async () => {
   CREDENTIALS.tiBilletScanApi = { baseUrl: BASE_URL, apiKey: 'fausse.cle' }
   try {
     for (const params of [{ resource: 'event', operation: 'list', filters: {} }, { resource: 'scan', operation: 'listEvents' }]) {
-      assert.match((await nodeError(params)).error, /clé refusée/)
+      assert.match((await nodeError(params)).error, /key refused/)
     }
   } finally {
     Object.assign(CREDENTIALS, saved)
@@ -678,7 +678,7 @@ live('nettoyage : supprimer les événements, dépublier ceux qui ont des réser
     const booked = await node({ resource: 'reservation', operation: 'list', eventUuid: uuid })
     if (booked.length) {
       const { error } = await nodeError({ resource: 'event', operation: 'delete', uuid })
-      assert.match(error, /réservation.*Dépublier/)
+      assert.match(error, /reservation.*Unpublish/)
       await node({ resource: 'event', operation: 'cancel', uuid })
     } else {
       const [removed] = await node({ resource: 'event', operation: 'delete', uuid })

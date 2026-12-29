@@ -12,7 +12,7 @@ export function checkedPrice(ctx: IExecuteFunctions, price: unknown, i: number):
   const amount =
     typeof price === 'number' ? price.toFixed(2) : String(price ?? '').trim().replace(',', '.') || '0.00'
   if (!/^\d{1,4}(\.\d{1,2})?$/.test(amount)) {
-    throw fail(ctx, `Prix invalide : « ${price} ». Attendu : un nombre, par exemple 5 ou 7,50 (9999,99 au plus).`, i)
+    throw fail(ctx, `Invalid price: "${price}". Expected a number, for example 5 or 7.50 (9999.99 at most).`, i)
   }
   return amount
 }
@@ -45,9 +45,9 @@ export const productProperties: INodeProperties[] = [
   operations(
     R,
     [
-      { name: 'Créer', value: 'create', action: 'Créer un produit (tarif)' },
-      { name: 'Lister', value: 'list', action: 'Lister les produits publiés' },
-      { name: 'Lire', value: 'get', action: 'Lire un produit' },
+      { name: 'Create', value: 'create', action: 'Create a product (rate)' },
+      { name: 'Get', value: 'get', action: 'Get a product' },
+      { name: 'Get Many', value: 'list', action: 'Get many published products' },
     ],
     'create',
   ),
@@ -57,40 +57,40 @@ export const productProperties: INodeProperties[] = [
     type: 'string',
     default: '',
     required: true,
-    description: 'UUID du produit. Ses tarifs sont dans offers (identifier = UUID du tarif).',
+    description: 'UUID of the product. Its rates are in offers (identifier is the UUID of the rate).',
   }),
   field(R, ['create'], {
-    displayName: 'Nom',
+    displayName: 'Name',
     name: 'name',
     type: 'string',
     default: '',
     required: true,
-    description: "Nom du produit (en général le nom de l'événement ou de l'action)",
+    description: 'Name of the product (usually the name of the event or action)',
   }),
   field(R, ['create'], {
-    displayName: 'Événement lié (UUID)',
+    displayName: 'Linked Event (UUID)',
     name: 'eventUuid',
     type: 'string',
     default: '',
     required: true,
-    description: "UUID de l'événement (ou action) auquel rattacher le tarif",
+    description: 'UUID of the event (or action) to link the rate to',
   }),
   field(R, ['create'], {
-    displayName: 'Prix',
+    displayName: 'Price',
     name: 'price',
     type: 'string',
     default: '0.00',
-    description: 'Prix du tarif (ex : "0.00" pour une inscription gratuite)',
+    description: 'Price of the rate (for example "0.00" for a free registration)',
   }),
-  field(R, ['create'], { displayName: 'Devise', name: 'currency', type: 'string', default: 'EUR' }),
-  field(R, ['create'], { displayName: 'Nom du tarif', name: 'offerName', type: 'string', default: 'Inscription' }),
+  field(R, ['create'], { displayName: 'Currency', name: 'currency', type: 'string', default: 'EUR' }),
+  field(R, ['create'], { displayName: 'Rate Name', name: 'offerName', type: 'string', default: 'Inscription' }),
 ]
 
 export async function product(ctx: IExecuteFunctions, operation: string, i: number) {
   if (operation === 'create') {
     const body = productBody(
       ctx.getNodeParameter('name', i) as string,
-      cleanId(ctx, ctx.getNodeParameter('eventUuid', i), "UUID de l'événement", i),
+      cleanId(ctx, ctx.getNodeParameter('eventUuid', i), 'event UUID', i),
       checkedPrice(ctx, ctx.getNodeParameter('price', i, '0.00'), i),
       ctx.getNodeParameter('currency', i, 'EUR') as string,
       ctx.getNodeParameter('offerName', i, 'Inscription') as string,
@@ -99,8 +99,8 @@ export async function product(ctx: IExecuteFunctions, operation: string, i: numb
   }
   if (operation === 'list') return results(await apiRequest(ctx, API, 'GET', '/api/v2/products/'))
   if (operation === 'get') {
-    const uuid = cleanId(ctx, ctx.getNodeParameter('uuid', i), 'UUID du produit', i)
+    const uuid = cleanId(ctx, ctx.getNodeParameter('uuid', i), 'product UUID', i)
     return apiRequest(ctx, API, 'GET', `/api/v2/products/${uuid}/`)
   }
-  throw fail(ctx, `Opération inconnue : ${operation}`, i)
+  throw fail(ctx, `Unknown operation: ${operation}`, i)
 }

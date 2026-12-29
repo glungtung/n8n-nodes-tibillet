@@ -18,69 +18,69 @@ export const scanProperties: INodeProperties[] = [
   operations(
     R,
     [
-      { name: 'Lister les événements', value: 'listEvents', action: 'Lister les événements à scanner' },
-      { name: 'Lister les billets', value: 'listTickets', action: "Lister les billets d'un événement" },
-      { name: 'Chercher des billets', value: 'searchTickets', action: 'Chercher des billets' },
-      { name: 'Valider un billet', value: 'validateTicket', action: 'Valider la présence sur un billet' },
+      { name: 'Get Many Events', value: 'listEvents', action: 'Get many events to scan' },
+      { name: 'Get Many Tickets', value: 'listTickets', action: 'Get many tickets of an event' },
+      { name: 'Get Statistics', value: 'stats', action: 'Count the scanned tickets of an event' },
+      { name: 'Search Tickets', value: 'searchTickets', action: 'Search tickets' },
       {
-        name: 'Valider une réservation',
+        name: 'Validate Reservation',
         value: 'validateReservation',
-        action: "Valider la présence sur tous les billets d'une réservation",
+        action: 'Validate all the tickets of a reservation',
       },
-      { name: 'Statistiques', value: 'stats', action: "Compter les billets scannés d'un événement" },
+      { name: 'Validate Ticket', value: 'validateTicket', action: 'Validate a ticket' },
     ],
     'validateReservation',
   ),
   {
     displayName:
-      "Ces opérations utilisent une clé d'appareil de scan (credential « TiBillet Scan API »), comme l'application de contrôle d'accès. Une validation refusée (billet déjà scanné, annulé…) ne lève pas d'erreur : lire success et code dans la réponse.",
+      'These operations use the key of a scan device ("TiBillet Scan API" credential), like the access control app. A refused validation (ticket already scanned, cancelled…) does not raise an error: read success and code in the response.',
     name: 'scanNotice',
     type: 'notice',
     default: '',
     displayOptions: { show: { resource: [R] } },
   },
   field(R, ['listTickets', 'searchTickets', 'validateTicket', 'validateReservation', 'stats'], {
-    displayName: 'Événement (UUID)',
+    displayName: 'Event (UUID)',
     name: 'eventUuid',
     type: 'string',
     default: '',
     required: true,
   }),
   field(R, ['validateTicket'], {
-    displayName: 'Billet (UUID)',
+    displayName: 'Ticket (UUID)',
     name: 'ticketUuid',
     type: 'string',
     default: '',
     required: true,
   }),
   field(R, ['validateReservation'], {
-    displayName: 'Réservation (UUID)',
+    displayName: 'Reservation (UUID)',
     name: 'reservationUuid',
     type: 'string',
     default: '',
     required: true,
-    description: "UUID de la réservation (champ uuid du webhook, identifier de Réservation : Lire). Tous ses billets valides pas encore scannés passent en « scanné ».",
+    description: 'UUID of the reservation (uuid in the webhook, identifier in the Reservation resource). All its valid tickets that are not scanned yet become scanned.',
   }),
   field(R, ['searchTickets'], {
-    displayName: 'Texte recherché',
+    displayName: 'Search Text',
     name: 'search',
     type: 'string',
     default: '',
     required: true,
-    description: "Nom, prénom, email, tarif, produit, ou début de l'UUID du billet ou de la réservation (50 résultats au plus)",
+    description: 'Last name, first name, email, rate, product, or start of the UUID of the ticket or reservation (50 results at most)',
   }),
   field(R, ['listTickets'], {
-    displayName: 'Tout récupérer',
+    displayName: 'Return All',
     name: 'returnAll',
     type: 'boolean',
     default: true,
-    description: 'Whether to return all tickets (toutes les pages) or only one page',
+    description: 'Whether to return all results or only up to a given limit',
   }),
   field(R, ['listTickets'], {
     displayName: 'Options',
     name: 'listOptions',
     type: 'collection',
-    placeholder: 'Ajouter une option',
+    placeholder: 'Add Option',
     default: {},
     options: [
       {
@@ -89,37 +89,37 @@ export const scanProperties: INodeProperties[] = [
         type: 'number',
         typeOptions: { minValue: 1 },
         default: 1,
-        description: 'Ignoré si « Tout récupérer » est activé',
+        description: 'Ignored if "Return All" is on',
       },
       {
-        displayName: 'Billets par page',
+        displayName: 'Tickets per Page',
         name: 'pageSize',
         type: 'number',
         typeOptions: { minValue: 1, maxValue: MAX_PAGE_SIZE },
         default: 40,
-        description: 'Ignoré si « Tout récupérer » est activé',
+        description: 'Ignored if "Return All" is on',
       },
       {
-        displayName: 'Trier par',
+        displayName: 'Sort By',
         name: 'orderBy',
         type: 'options',
         options: [
-          { name: 'Date de réservation', value: 'reservation__datetime' },
-          { name: 'Nom', value: 'last_name' },
-          { name: 'Prénom', value: 'first_name' },
-          { name: 'Statut', value: 'status' },
-          { name: 'Réservation', value: 'reservation__uuid' },
-          { name: 'UUID du billet', value: 'uuid' },
+          { name: 'First Name', value: 'first_name' },
+          { name: 'Last Name', value: 'last_name' },
+          { name: 'Reservation', value: 'reservation__uuid' },
+          { name: 'Reservation Date', value: 'reservation__datetime' },
+          { name: 'Status', value: 'status' },
+          { name: 'Ticket UUID', value: 'uuid' },
         ],
         default: 'reservation__datetime',
       },
       {
-        displayName: 'Sens',
+        displayName: 'Direction',
         name: 'orderDir',
         type: 'options',
         options: [
-          { name: 'Décroissant', value: 'desc' },
-          { name: 'Croissant', value: 'asc' },
+          { name: 'Descending', value: 'desc' },
+          { name: 'Ascending', value: 'asc' },
         ],
         default: 'desc',
       },
@@ -183,7 +183,7 @@ export async function scan(ctx: IExecuteFunctions, operation: string, i: number)
     })
     const ticket = results(found).find((entry) => String(entry.reservation_uuid).toLowerCase() === reservationUuid)
     if (!ticket) {
-      throw fail(ctx, `Aucun billet de la réservation ${reservationUuid} dans l'événement ${eventUuid}.`, i, 404)
+      throw fail(ctx, `No ticket of reservation ${reservationUuid} in event ${eventUuid}.`, i, 404)
     }
     return apiRequest(ctx, SCAN, 'POST', '/scan/validate_reservation/', {
       body: { event_uuid: eventUuid, ticket_uuid: ticket.uuid },
@@ -194,5 +194,5 @@ export async function scan(ctx: IExecuteFunctions, operation: string, i: number)
     return apiRequest(ctx, SCAN, 'POST', '/scan/event_stats/', { body: { event_uuid: eventUuid } })
   }
 
-  throw fail(ctx, `Opération inconnue : ${operation}`, i)
+  throw fail(ctx, `Unknown operation: ${operation}`, i)
 }

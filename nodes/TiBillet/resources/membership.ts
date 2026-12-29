@@ -8,14 +8,14 @@ export const membershipProperties: INodeProperties[] = [
   operations(
     R,
     [
-      { name: 'Créer (offerte)', value: 'create', action: 'Créer une adhésion' },
-      { name: 'Lire', value: 'get', action: 'Lire une adhésion' },
+      { name: 'Create (Free)', value: 'create', action: 'Create a membership' },
+      { name: 'Get', value: 'get', action: 'Get a membership' },
     ],
     'get',
   ),
   {
     displayName:
-      "L'adhésion créée par l'API est enregistrée comme offerte (réglée hors TiBillet), même sur un tarif payant. Les réponses au formulaire complémentaire ne sont pas renvoyées par Lire : elles arrivent dans le webhook d'adhésion (champ custom_form, via TiBillet Trigger).",
+      'A membership created through the API is recorded as free (settled outside TiBillet), even on a paid rate. "Get" does not return the answers to the custom form: they arrive in the membership webhook (custom_form field, through TiBillet Trigger).',
     name: 'membershipNotice',
     type: 'notice',
     default: '',
@@ -28,58 +28,58 @@ export const membershipProperties: INodeProperties[] = [
     type: 'string',
     default: '',
     required: true,
-    placeholder: 'nom@exemple.fr',
+    placeholder: 'name@email.com',
   }),
   field(R, ['create'], {
-    displayName: "Tarif d'adhésion (UUID)",
+    displayName: 'Membership Rate (UUID)',
     name: 'priceUuid',
     type: 'string',
     default: '',
     required: true,
-    description: "UUID du tarif (offers[].identifier du produit d'adhésion)",
+    description: 'UUID of the rate (offers[].identifier of the membership product)',
   }),
   field(R, ['create'], {
-    displayName: 'Champs additionnels',
+    displayName: 'Additional Fields',
     name: 'additionalFields',
     type: 'collection',
-    placeholder: 'Ajouter un champ',
+    placeholder: 'Add Field',
     default: {},
     options: [
       {
-        displayName: 'Prénom',
-        name: 'givenName',
-        type: 'string',
-        default: '',
-        description: 'Vide : TiBillet enregistre « API » à la place',
-      },
-      {
-        displayName: 'Nom',
-        name: 'familyName',
-        type: 'string',
-        default: '',
-        description: 'Vide : TiBillet enregistre « Member » à la place',
-      },
-      {
-        displayName: 'Montant libre',
+        displayName: 'Custom Amount',
         name: 'customAmount',
         type: 'number',
         typeOptions: { minValue: 0, numberPrecision: 2 },
         default: 0,
-        description: 'Montant choisi, pour un tarif à prix libre',
+        description: 'Chosen amount, for an open price rate',
       },
       {
-        displayName: 'Formulaire complémentaire (JSON)',
+        displayName: 'Custom Form (JSON)',
         name: 'customForm',
         type: 'json',
         default: '{}',
         description: customFormDescription,
       },
       {
-        displayName: "Valable jusqu'au",
+        displayName: 'First Name',
+        name: 'givenName',
+        type: 'string',
+        default: '',
+        description: 'If empty, TiBillet stores "API" instead',
+      },
+      {
+        displayName: 'Last Name',
+        name: 'familyName',
+        type: 'string',
+        default: '',
+        description: 'If empty, TiBillet stores "Member" instead',
+      },
+      {
+        displayName: 'Valid Until',
         name: 'validUntil',
         type: 'dateTime',
         default: '',
-        description: "Remplace la date de fin calculée d'après le tarif",
+        description: 'Replaces the end date calculated from the rate',
       },
     ],
   }),
@@ -95,7 +95,7 @@ export async function membership(ctx: IExecuteFunctions, operation: string, i: n
     if (add.customAmount !== undefined) {
       properties.push({ '@type': 'PropertyValue', name: 'customAmount', value: add.customAmount })
     }
-    const customForm = jsonObject(ctx, add.customForm, 'Formulaire complémentaire', i)
+    const customForm = jsonObject(ctx, add.customForm, 'Custom form', i)
     if (Object.keys(customForm).length > 0) {
       properties.push({ '@type': 'PropertyValue', name: 'customForm', value: customForm })
     }
@@ -111,9 +111,9 @@ export async function membership(ctx: IExecuteFunctions, operation: string, i: n
   }
 
   if (operation === 'get') {
-    const uuid = cleanId(ctx, ctx.getNodeParameter('uuid', i), "UUID de l'adhésion", i)
+    const uuid = cleanId(ctx, ctx.getNodeParameter('uuid', i), 'membership UUID', i)
     return apiRequest(ctx, API, 'GET', `/api/v2/memberships/${uuid}/`)
   }
 
-  throw fail(ctx, `Opération inconnue : ${operation}`, i)
+  throw fail(ctx, `Unknown operation: ${operation}`, i)
 }

@@ -86,9 +86,12 @@ test('description : chaque opération résout ses champs dans n8n, sans conflit 
 })
 
 test('description : la clé de scan ne sert qu\'à la ressource Scan', () => {
-  const [api, scan] = new TiBillet().description.credentials
-  assert.deepEqual(api, { name: 'tiBilletApi', required: true, displayOptions: { hide: { resource: ['scan'] } } })
-  assert.deepEqual(scan, { name: 'tiBilletScanApi', required: true, displayOptions: { show: { resource: ['scan'] } } })
+  const { credentials, properties } = new TiBillet().description
+  // Chaque ressource affiche une seule credential : une nouvelle ressource doit être ajoutée à la liste.
+  for (const { value } of properties.find((p) => p.name === 'resource').options) {
+    const shown = credentials.filter((c) => c.required && c.displayOptions.show.resource.includes(value)).map((c) => c.name)
+    assert.deepEqual(shown, [value === 'scan' ? 'tiBilletScanApi' : 'tiBilletApi'], value)
+  }
   assert.equal(new TiBilletApi().authenticate.properties.headers.Authorization, '=Api-Key {{$credentials.apiKey}}')
   assert.equal(new TiBilletScanApi().authenticate.properties.headers.Authorization, '=Api-Key {{$credentials.apiKey}}')
   assert.equal(new TiBilletScanApi().test.request.url, '/scan/check_api_scan/')
@@ -115,7 +118,7 @@ test('credential en http:// ou sans URL : refusée, la clé ne part pas en clair
   for (const baseUrl of ['http://tibillet.test', 'tibillet.test', '']) {
     const { calls, error } = await run({ resource: 'event', operation: 'list' }, undefined, { baseUrl })
     assert.equal(calls.length, 0)
-    assert.match(error.message, /doit commencer par https:\/\//)
+    assert.match(error.message, /must start with https:\/\//)
   }
 })
 
@@ -195,7 +198,7 @@ test('événement créer : si le tarif échoue, l\'événement est supprimé', a
   assert.equal(calls[1].body.category, 'ticket booking')
   assert.equal(calls[2].method, 'DELETE')
   assert.equal(calls[2].url, `/api/v2/events/${EVENT}/`)
-  assert.match(error.message, /offers : Prix invalide\..*L'événement a été supprimé/)
+  assert.match(error.message, /offers: Prix invalide\..*The event was deleted/)
 })
 
 test('événement créer : si le tarif ET la suppression échouent, le message le dit', async () => {
@@ -206,18 +209,18 @@ test('événement créer : si le tarif ET la suppression échouent, le message l
       throw httpError(500, '<html>Server Error</html>')
     },
   )
-  assert.match(error.message, new RegExp(`erreur 500.*${EVENT} n'a pas pu être supprimé`))
+  assert.match(error.message, new RegExp(`error 500.*${EVENT} could not be deleted`))
 })
 
 test('prix : contrôlé avant tout appel (TiBillet répond 500 sur un texte)', async () => {
   for (const ticketPrice of ['abc', '5 €', '-3', '10000', '7.505', '5.']) {
     const { error, calls } = await run({ resource: 'event', operation: 'create', name: 'E', startDate: '2027-01-10', ticketPrice, additionalFields: {} })
     assert.equal(calls.length, 0, ticketPrice)
-    assert.match(error.message, /Prix invalide/, ticketPrice)
+    assert.match(error.message, /Invalid price/, ticketPrice)
   }
   const product = await run({ resource: 'product', operation: 'create', name: 'P', eventUuid: EVENT, price: '5 €' })
   assert.equal(product.calls.length, 0)
-  assert.match(product.error.message, /Prix invalide/)
+  assert.match(product.error.message, /Invalid price/)
   // Nombre venu d'une expression : arrondi au centime.
   const numeric = await run(
     { resource: 'event', operation: 'create', name: 'E', startDate: '2027-01-10', ticketPrice: 7.5, additionalFields: {} },
@@ -286,7 +289,7 @@ test('événement modifier : champs vides ignorés, rien à modifier refusé', a
   assert.deepEqual(legacy.call.body, { name: 'X' })
   const { error, calls } = await run({ resource: 'event', operation: 'update', uuid: EVENT, updateFields: { endDate: '' } })
   assert.equal(calls.length, 0)
-  assert.match(error.message, /Aucun champ/)
+  assert.match(error.message, /No field/)
 })
 
 test('événement : dépublier et republier', async () => {
@@ -315,7 +318,7 @@ test('événement supprimer : objet exploitable sur un 204', async () => {
 
 test('événement supprimer : refus de TiBillet (500) expliqué, code HTTP gardé', async () => {
   const refused = await run({ resource: 'event', operation: 'delete', uuid: EVENT }, () => { throw httpError(500) }, { continueOnFail: true })
-  assert.match(refused.output[0].error, /réservation.*Dépublier/)
+  assert.match(refused.output[0].error, /reservation.*Unpublish/)
   assert.equal(refused.output[0].statusCode, 500)
   const missing = await run({ resource: 'event', operation: 'delete', uuid: EVENT }, () => { throw httpError(404, { detail: 'Pas trouvé.' }) }, { continueOnFail: true })
   assert.deepEqual(missing.output, [{ error: 'Pas trouvé.', statusCode: 404 }])
@@ -335,7 +338,7 @@ test('sécurité : un identifiant hors UUID/slug est refusé sans appel, partout
   ]
   for (const params of cases) {
     const { error, calls } = await run(params)
-    assert.match(error.message, /invalide/, JSON.stringify(params))
+    assert.match(error.message, /^Invalid /, JSON.stringify(params))
     assert.equal(calls.length, 0, JSON.stringify(params))
   }
 })
@@ -394,7 +397,7 @@ test('réservation créer : formulaire complémentaire invalide refusé sans app
   for (const customForm of ['{taille: M}', '["M"]', '"M"']) {
     const { error, calls } = await run({ resource: 'reservation', operation: 'create', email: 'a@b.fr', priceUuid: PRICE, additionalFields: { customForm } })
     assert.equal(calls.length, 0)
-    assert.match(error.message, /Formulaire complémentaire/)
+    assert.match(error.message, /Custom form/)
   }
 })
 
@@ -440,7 +443,7 @@ test('adhésion lire', async () => {
 test('portefeuille : la clé d\'idempotence est obligatoire', async () => {
   const { error, calls } = await run({ resource: 'wallet', operation: 'refill', email: 'a@b.fr', asset: PRODUCT, amount: 3, idempotencyKey: '  ' })
   assert.equal(calls.length, 0)
-  assert.match(error.message, /Idempotency Key obligatoire/)
+  assert.match(error.message, /Idempotency Key is required/)
 })
 
 test('portefeuille : crédit (201) puis rejeu (208)', async () => {
@@ -534,7 +537,7 @@ test('scan : réservation sans billet dans l\'événement, erreur 404 claire', a
     { continueOnFail: true },
   )
   assert.equal(calls.length, 1)
-  assert.match(output[0].error, /Aucun billet de la réservation/)
+  assert.match(output[0].error, /No ticket of reservation/)
   assert.equal(output[0].statusCode, 404)
 })
 
@@ -575,7 +578,7 @@ test('bénévolat plannings : créer, lire par slug, modifier, supprimer', async
   const update = await one({ resource: 'volunteerPlanning', operation: 'update', uuid: EVENT, updateFields: { name: 'Bar 2', published: false } })
   assert.deepEqual(update.call.body, { name: 'Bar 2', additionalProperty: [PROP('published', false)] })
   const empty = await run({ resource: 'volunteerPlanning', operation: 'update', uuid: EVENT, updateFields: {} })
-  assert.match(empty.error.message, /Aucun champ/)
+  assert.match(empty.error.message, /No field/)
   const remove = await one({ resource: 'volunteerPlanning', operation: 'delete', uuid: EVENT }, () => '')
   assert.equal(remove.call.url, `/api/v2/volunteer-plannings/${EVENT}/`)
   const list = await one({ resource: 'volunteerPlanning', operation: 'list' }, () => ({ results: [] }))
@@ -595,7 +598,7 @@ test('bénévolat créneaux : horaire ou journée entière, fin obligatoire', as
   assert.equal(day.call.body.endDate, undefined)
   const missing = await run({ resource: 'volunteerNeed', operation: 'create', planningUuid: EVENT, taskUuid: PRODUCT, fullDay: false, startDate: '2027-03-01T09:00:00', endDate: '' })
   assert.equal(missing.calls.length, 0)
-  assert.match(missing.error.message, /Fin obligatoire/)
+  assert.match(missing.error.message, /End is required/)
 })
 
 test('bénévolat créneaux : lister avec filtres, lire, modifier, supprimer', async () => {
@@ -628,7 +631,7 @@ test('bénévolat créneaux : horaire modifié sans début, refusé au lieu d\'�
   for (const updateFields of [{ endDate: '2027-03-01T12:00:00', nombreSouhaite: 2 }, { fullDay: true }]) {
     const { error, calls } = await run({ resource: 'volunteerNeed', operation: 'update', uuid: EVENT, updateFields })
     assert.equal(calls.length, 0)
-    assert.match(error.message, /Début obligatoire/)
+    assert.match(error.message, /Start is required/)
   }
 })
 
@@ -645,7 +648,7 @@ test('bénévolat inscriptions : créer, lister, lire, supprimer', async () => {
   assert.equal(remove.call.method, 'DELETE')
   const update = await run({ resource: 'volunteerSignup', operation: 'update', uuid: EVENT })
   assert.equal(update.calls.length, 0)
-  assert.match(update.error.message, /Opération inconnue/)
+  assert.match(update.error.message, /Unknown operation/)
 })
 
 // ===================== Erreurs =====================
@@ -656,17 +659,17 @@ test('erreurs : champs DRF lisibles et code HTTP en continueOnFail', async () =>
     () => { throw httpError(400, { underName: ['email is required.'], non_field_errors: ['Complet.'] }) },
     { continueOnFail: true },
   )
-  assert.deepEqual(output, [{ error: 'underName : email is required. | Complet.', statusCode: 400 }])
+  assert.deepEqual(output, [{ error: 'underName: email is required. | Complet.', statusCode: 400 }])
 })
 
 test('erreurs : detail, API de scan, page HTML, texte, 403 expliqué', async () => {
   const cases = [
     [httpError(404, { detail: 'Pas trouvé.' }), 'Pas trouvé.'],
     [httpError(400, { success: false, error: 'Invalid uuid', code: 'invalid_uuid' }), 'Invalid uuid (invalid_uuid)'],
-    [httpError(500, '<!DOCTYPE html><html>Server Error</html>'), 'TiBillet a renvoyé une erreur 500.'],
+    [httpError(500, '<!DOCTYPE html><html>Server Error</html>'), 'TiBillet returned error 500.'],
     [httpError(502, 'Bad gateway'), 'Bad gateway'],
-    [httpError(400, '{"amount": ["Doit être positif."]}'), 'amount : Doit être positif.'],
-    [httpError(403, { detail: "Informations d'authentification non fournies." }), "Informations d'authentification non fournies. (clé refusée : vérifier la clé et ses droits dans l'admin TiBillet)"],
+    [httpError(400, '{"amount": ["Doit être positif."]}'), 'amount: Doit être positif.'],
+    [httpError(403, { detail: "Informations d'authentification non fournies." }), "Informations d'authentification non fournies. (key refused: check the key and its rights in the TiBillet admin)"],
     [Object.assign(new Error('getaddrinfo ENOTFOUND x.test'), {}), 'getaddrinfo ENOTFOUND x.test'],
   ]
   for (const [thrown, message] of cases) {
@@ -786,6 +789,6 @@ test('trigger arrêté : supprime ses webhooks, pas ceux des autres', async () =
 
 test('trigger : une erreur de TiBillet reste lisible à l\'activation', async () => {
   const failure = (status, data) => hook('create', { respond: () => { throw httpError(status, data) } })
-  assert.match((await failure(403, { detail: 'Droit manquant' })).error.message, /^Droit manquant \(clé refusée/)
-  assert.match((await failure(404, '<html>')).error.message, /ne sait pas encore créer un webhook/)
+  assert.match((await failure(403, { detail: 'Droit manquant' })).error.message, /^Droit manquant \(key refused/)
+  assert.match((await failure(404, '<html>')).error.message, /cannot create webhooks through the API yet/)
 })

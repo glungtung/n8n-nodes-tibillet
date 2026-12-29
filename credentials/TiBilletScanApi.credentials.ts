@@ -2,6 +2,7 @@ import type {
   IAuthenticateGeneric,
   ICredentialTestRequest,
   ICredentialType,
+  Icon,
   INodeProperties,
 } from 'n8n-workflow'
 
@@ -10,12 +11,14 @@ export class TiBilletScanApi implements ICredentialType {
 
   displayName = 'TiBillet Scan API'
 
+  icon: Icon = { light: 'file:../nodes/TiBillet/tibillet.svg', dark: 'file:../nodes/TiBillet/tibillet.svg' }
+
   documentationUrl = 'https://github.com/TiBillet/Lespass/blob/main/BaseBillet/views_scan.py'
 
   properties: INodeProperties[] = [
     {
       displayName:
-        "Clé d'un appareil de scan. Dans l'admin TiBillet, créer un appareil (Scan app) : son QR code d'appairage contient une adresse https://LIEU/scan/JETON/pair. L'ouvrir dans un navigateur dans les 5 minutes (une seule fois) : la réponse contient api_key. Archiver l'appareil dans l'admin coupe la clé.",
+        'Key of a scan device. In the TiBillet admin, create a device (Scan app): its pairing QR code contains an address like https://VENUE/scan/TOKEN/pair. Open it in a browser within 5 minutes (it works only once): the response contains api_key. Archiving the device in the admin revokes the key.',
       name: 'notice',
       type: 'notice',
       default: '',
@@ -26,7 +29,7 @@ export class TiBilletScanApi implements ICredentialType {
       type: 'string',
       default: 'https://lespass.demo-tibillet.ovh',
       placeholder: 'https://lespass.demo-tibillet.ovh',
-      description: "URL de l'instance TiBillet, en https://, sans slash final",
+      description: 'URL of the TiBillet instance, starting with https://, without a trailing slash',
       required: true,
     },
     {
@@ -35,7 +38,7 @@ export class TiBilletScanApi implements ICredentialType {
       type: 'string',
       typeOptions: { password: true },
       default: '',
-      description: "Clé api_key reçue à l'appairage de l'appareil",
+      description: 'The api_key received when the device was paired',
       required: true,
     },
   ]

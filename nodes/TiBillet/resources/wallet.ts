@@ -4,14 +4,14 @@ import { API, apiRequest, fail, field, operations } from '../transport'
 const R = 'wallet'
 
 export const walletProperties: INodeProperties[] = [
-  operations(R, [{ name: 'Créditer', value: 'refill', action: 'Créditer un portefeuille' }], 'refill'),
+  operations(R, [{ name: 'Refill', value: 'refill', action: 'Refill a wallet' }], 'refill'),
   field(R, ['refill'], {
     displayName: 'Email',
     name: 'email',
     type: 'string',
     default: '',
     required: true,
-    placeholder: 'nom@exemple.fr',
+    placeholder: 'name@email.com',
   }),
   field(R, ['refill'], {
     displayName: 'Asset (UUID)',
@@ -19,16 +19,16 @@ export const walletProperties: INodeProperties[] = [
     type: 'string',
     default: '',
     required: true,
-    description: "UUID de l'actif à créditer (monnaie cadeau ou monnaie temps). La clé API doit avoir le droit sur cet actif.",
+    description: 'UUID of the asset to refill (gift currency or time currency). The API key must be allowed to use this asset.',
   }),
   field(R, ['refill'], {
-    displayName: 'Montant',
+    displayName: 'Amount',
     name: 'amount',
     type: 'number',
     default: 1,
     required: true,
     typeOptions: { minValue: 1, maxValue: 10000 },
-    description: "Entier, en unité brute de l'actif (transmis tel quel à Fedow, 10000 au plus)",
+    description: 'Whole number, in the raw unit of the asset (sent as is to Fedow, 10000 at most)',
   }),
   field(R, ['refill'], {
     displayName: 'Idempotency Key',
@@ -37,15 +37,15 @@ export const walletProperties: INodeProperties[] = [
     default: '',
     required: true,
     description:
-      "Obligatoire. Identifiant unique de ce crédit (ex : uuid de l'inscription validée) : un rejeu avec la même clé ne crédite pas deux fois (alreadyCredited = true).",
+      'Unique identifier of this refill, for example the uuid of the validated registration. A replay with the same key does not refill twice (alreadyCredited is true).',
   }),
 ]
 
 export async function wallet(ctx: IExecuteFunctions, operation: string, i: number) {
-  if (operation !== 'refill') throw fail(ctx, `Opération inconnue : ${operation}`, i)
+  if (operation !== 'refill') throw fail(ctx, `Unknown operation: ${operation}`, i)
   const idempotencyKey = String(ctx.getNodeParameter('idempotencyKey', i, '') ?? '').trim()
   if (!idempotencyKey) {
-    throw fail(ctx, "Idempotency Key obligatoire : TiBillet refuse un crédit sans (ex : uuid de l'inscription).", i)
+    throw fail(ctx, 'Idempotency Key is required: TiBillet refuses a refill without one (for example the uuid of the registration).', i)
   }
   const response = await apiRequest(ctx, API, 'POST', '/api/v2/wallet-refills/', {
     body: {

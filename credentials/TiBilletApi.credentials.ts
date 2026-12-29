@@ -2,6 +2,7 @@ import type {
   IAuthenticateGeneric,
   ICredentialTestRequest,
   ICredentialType,
+  Icon,
   INodeProperties,
 } from 'n8n-workflow'
 
@@ -9,6 +10,8 @@ export class TiBilletApi implements ICredentialType {
   name = 'tiBilletApi'
 
   displayName = 'TiBillet API'
+
+  icon: Icon = { light: 'file:../nodes/TiBillet/tibillet.svg', dark: 'file:../nodes/TiBillet/tibillet.svg' }
 
   documentationUrl = 'https://github.com/TiBillet/Lespass/blob/main/api_v2/README.md'
 
@@ -19,7 +22,7 @@ export class TiBilletApi implements ICredentialType {
       type: 'string',
       default: 'https://lespass.demo-tibillet.ovh',
       placeholder: 'https://lespass.demo-tibillet.ovh',
-      description: "URL de l'instance TiBillet, en https://, sans slash final",
+      description: 'URL of the TiBillet instance, starting with https://, without a trailing slash',
       required: true,
     },
     {
@@ -29,7 +32,7 @@ export class TiBilletApi implements ICredentialType {
       typeOptions: { password: true },
       default: '',
       description:
-        "Clé API TiBillet (format prefix.secret). Cocher dans l'admin les droits des ressources utilisées (Événements, Produits, Réservations, Adhésions, Bénévolat, Webhooks pour le déclencheur) et, pour créditer, l'actif autorisé.",
+        'TiBillet API key (prefix.secret format). In the TiBillet admin, tick the rights for the resources you use (Events, Products, Bookings, Memberships, Volunteering, Webhooks for the trigger) and, to refill wallets, the allowed asset.',
       required: true,
     },
   ]
