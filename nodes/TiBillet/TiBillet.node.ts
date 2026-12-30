@@ -40,6 +40,7 @@ export class TiBillet implements INodeType {
     subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
     description:
       'Interact with the TiBillet API (events, rates, reservations, memberships, scan, volunteering, wallets)',
+    documentationUrl: 'https://github.com/glungtung/n8n-nodes-tibillet/blob/main/docs/en/operations.md',
     defaults: { name: 'TiBillet' },
     inputs: [NodeConnectionTypes.Main],
     outputs: [NodeConnectionTypes.Main],

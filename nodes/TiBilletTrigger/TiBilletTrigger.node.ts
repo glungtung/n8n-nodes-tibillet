@@ -54,6 +54,7 @@ export class TiBilletTrigger implements INodeType {
     version: 1,
     subtitle: '={{$parameter["events"]}}',
     description: 'Starts the workflow on each TiBillet webhook (confirmed reservation or membership)',
+    documentationUrl: 'https://github.com/glungtung/n8n-nodes-tibillet/blob/main/docs/en/trigger.md',
     eventTriggerDescription: '',
     defaults: { name: 'TiBillet Trigger' },
     inputs: [],
