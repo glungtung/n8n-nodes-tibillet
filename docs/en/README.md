@@ -23,6 +23,7 @@ A few examples:
 4. [Access control](access-control.md): list, search and validate tickets
 5. [Errors and common problems](errors.md): what the messages mean and what to do
 6. [Examples](examples.md): three workflows ready to import
+7. [Changelog](../../CHANGELOG.md): what changes in each version
 
 ## Words to know
 

@@ -23,6 +23,7 @@ Quelques exemples :
 4. [Contrôle d'accès](access-control.md) : lister, chercher et valider des billets
 5. [Erreurs et problèmes courants](errors.md) : ce que disent les messages et quoi faire
 6. [Exemples](examples.md) : trois workflows prêts à importer
+7. [Nouveautés](changelog.md) : ce qui change à chaque version
 
 ## Les mots à connaître
 
@@ -36,4 +37,4 @@ Quelques exemples :
 | UUID | L'identifiant d'un objet dans TiBillet, par exemple `11111111-1111-1111-1111-111111111111` |
 | Webhook | Un message que TiBillet envoie tout seul quand il se passe quelque chose |
 
-Cette documentation vaut à partir de la version 0.10 du nœud. Les mots *en italique* sont ceux affichés à l'écran. Le nœud et n8n sont en anglais, donc chaque champ est donné en anglais, avec sa traduction.
+Cette documentation vaut à partir de la version 0.10 du nœud. Les mots *en italique* sont ceux affichés à l'écran. Le nœud est en anglais, comme n8n le demande pour sa [vérification officielle](https://docs.n8n.io/connect/create-nodes/build-your-node/reference/verification-guidelines). Chaque champ est donc donné en anglais, avec sa traduction.

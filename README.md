@@ -1,8 +1,12 @@
 # n8n-nodes-tibillet
 
+**English** | [Français](https://github.com/glungtung/n8n-nodes-tibillet/blob/main/LISEZ-MOI.md)
+
 n8n community node for [TiBillet](https://tibillet.org), an open source tool for venues. It works with the TiBillet (Lespass) API: events and actions, rates, reservations, memberships, access control (scan), volunteering, and refills of Fedow wallets (gift currency, time currency, loyalty points).
 
-**[Full documentation, with screenshots](https://github.com/glungtung/n8n-nodes-tibillet/blob/main/docs/en/README.md)** ([French version](https://github.com/glungtung/n8n-nodes-tibillet/blob/main/docs/fr/README.md))
+**[Full documentation, with screenshots](https://github.com/glungtung/n8n-nodes-tibillet/blob/main/docs/en/README.md)**
+
+The node is in English, as n8n requires for its [official verification](https://docs.n8n.io/connect/create-nodes/build-your-node/reference/verification-guidelines). A [French version of the documentation](https://github.com/glungtung/n8n-nodes-tibillet/blob/main/docs/fr/README.md) is also available.
 
 ![Creation of an event in n8n, with the answer of TiBillet](https://raw.githubusercontent.com/glungtung/n8n-nodes-tibillet/main/docs/images/n8n-event-create.png)
 
@@ -42,4 +46,5 @@ Tested with n8n 2.19.2. The trigger creates its webhooks by itself if TiBillet h
 
 - [TiBillet API reference](https://github.com/TiBillet/Lespass/blob/main/api_v2/README.md)
 - [How to install a community node in n8n](https://docs.n8n.io/integrations/community-nodes/installation/)
+- [Changelog](https://github.com/glungtung/n8n-nodes-tibillet/blob/main/CHANGELOG.md)
 - [Build, test and publish this node](https://github.com/glungtung/n8n-nodes-tibillet/blob/main/DEVELOPMENT.md)

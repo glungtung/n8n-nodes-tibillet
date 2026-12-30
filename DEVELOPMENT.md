@@ -34,13 +34,13 @@ npm link n8n-nodes-tibillet
 
 ## Documentation
 
-`docs/en` and `docs/fr` have the same pages: change both together. The pictures of n8n are shared (`docs/images`), the ones of the TiBillet admin exist in each language (`docs/images/en`, `docs/images/fr`). The example workflows are in `docs/examples`, without any credential.
+`docs/en` and `docs/fr` have the same pages: change both together. The README and the changelog also exist in French: `LISEZ-MOI.md` and `docs/fr/changelog.md`. Do not name the first one `README.fr.md`: npm shows one of the files named `README.*`, and nothing guarantees which one. The pictures of n8n are shared (`docs/images`), the ones of the TiBillet admin exist in each language (`docs/images/en`, `docs/images/fr`). The example workflows are in `docs/examples`, without any credential.
 
 ## Publish a version
 
 GitHub Actions publishes to npm (`.github/workflows/publish.yml`), with a provenance statement: n8n requires it to verify a node. Do not run `npm publish` from a computer.
 
-1. Change the version: `npm version 0.11.0 --no-git-tag-version`, then commit and push to `main`. For 0.10.0, only remove the note "not published yet" at the top of `docs/en/README.md` and `docs/fr/README.md`
+1. Change the version: `npm version 0.11.0 --no-git-tag-version`, describe it in `CHANGELOG.md` and `docs/fr/changelog.md`, then commit and push to `main`. For 0.10.0, only remove the note "not published yet" at the top of `docs/en/README.md` and `docs/fr/README.md`, and put the date in `CHANGELOG.md` and `docs/fr/changelog.md`
 2. Wait for the CI to pass
 3. Push the tag: `git tag v0.11.0 && git push origin v0.11.0`
 
